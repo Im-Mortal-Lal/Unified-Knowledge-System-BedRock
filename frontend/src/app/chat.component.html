@@ -1,0 +1,146 @@
+<div *ngIf="authLoading" class="auth-shell">
+  <p>Checking your session...</p>
+</div>
+
+<section *ngIf="!authLoading && !authenticated" class="auth-shell">
+  <form class="auth-card" (ngSubmit)="submitAuthentication()">
+    <h1>Document AI</h1>
+    <p>{{ registering ? 'Create an account to access your private documents and chats.' : 'Sign in to access your private documents and chats.' }}</p>
+
+    <label for="auth-email">Email</label>
+    <input
+      id="auth-email"
+      [(ngModel)]="authEmail"
+      name="email"
+      type="email"
+      autocomplete="email"
+      maxlength="254"
+      required
+    />
+
+    <label for="auth-password">Password</label>
+    <input
+      id="auth-password"
+      [(ngModel)]="authPassword"
+      name="password"
+      type="password"
+      [attr.minlength]="registering ? 12 : null"
+      [attr.autocomplete]="registering ? 'new-password' : 'current-password'"
+      maxlength="128"
+      required
+    />
+
+    <p *ngIf="authError" class="auth-error" role="alert">{{ authError }}</p>
+    <button type="submit" [disabled]="authSubmitting">
+      {{ authSubmitting ? 'Please wait...' : registering ? 'Create account' : 'Sign in' }}
+    </button>
+    <button type="button" class="auth-mode-button" (click)="toggleAuthenticationMode()">
+      {{ registering ? 'Already have an account? Sign in' : 'Create an account' }}
+    </button>
+
+    <p class="auth-privacy">
+      Sensitive values are masked before AI processing, but detection is not exhaustive.
+      Chat history is saved until you delete it.
+    </p>
+  </form>
+</section>
+
+<div *ngIf="authenticated" class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <h1>Document AI</h1>
+      <button class="new-chat-button" type="button" (click)="newChat()">+ New Chat</button>
+      <button class="logout-button" type="button" (click)="logout()">Sign out</button>
+    </div>
+
+    <section class="history-section">
+      <h2>Chat History</h2>
+
+      <div *ngIf="loadingDocuments" class="status-text">Loading documents...</div>
+      <div *ngIf="!loadingDocuments && documentsError" class="status-text error-text">
+        {{ documentsError }}
+      </div>
+
+      <div class="history-list" *ngIf="sessions.length; else emptyHistory">
+        <div
+          class="history-row"
+          *ngFor="let session of sessions"
+          [class.active]="session.id === activeSessionId"
+        >
+          <button type="button" class="history-select" (click)="selectSession(session.id)">
+            {{ session.title }}
+          </button>
+          <button
+            type="button"
+            class="delete-history-button"
+            [disabled]="deletingSessionId === session.id"
+            [attr.aria-label]="'Delete conversation ' + session.title"
+            (click)="deleteSession($event, session)"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <ng-template #emptyHistory>
+        <div class="empty-history">No conversations yet.</div>
+      </ng-template>
+    </section>
+    <p class="privacy-notice">
+      Sensitive values are masked before AI processing, but detection is not exhaustive.
+      Chat history is saved until you delete it.
+    </p>
+  </aside>
+
+  <main class="chat-panel">
+    <header class="chat-header">
+      <h2>{{ activeSession?.title || 'Document Assistant' }}</h2>
+    </header>
+
+    <section class="messages-panel" aria-live="polite">
+      <div *ngIf="messages.length === 0 && !sendingMessage && !chatError" class="empty-state">
+        Start a conversation by asking a question.
+      </div>
+
+      <article
+        *ngFor="let message of messages"
+        class="message-row"
+        [class.user]="message.role === 'user'"
+        [class.assistant]="message.role === 'assistant'"
+      >
+        <div class="message-bubble">
+          <div class="message-role">{{ message.role === 'user' ? 'You' : 'Assistant' }}</div>
+
+          <div *ngIf="message.role === 'assistant'; else plainUserMessage" class="markdown-body" [innerHTML]="renderMarkdown(message.content)"></div>
+          <ng-template #plainUserMessage>
+            <div class="message-content">{{ message.content }}</div>
+          </ng-template>
+
+          <div *ngIf="message.sources && message.sources.length" class="sources-block">
+            <div class="sources-label">Sources</div>
+            <ul class="source-list">
+              <li *ngFor="let source of message.sources">
+                <div class="source-name">{{ source.filename || source.document_id }}</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <div *ngIf="sendingMessage" class="status-pill">Thinking...</div>
+      <div *ngIf="chatError" class="error-banner">{{ chatError }}</div>
+    </section>
+
+    <form class="composer" (ngSubmit)="submitQuestion()">
+      <input
+        [(ngModel)]="currentQuestion"
+        name="question"
+        type="text"
+        [disabled]="sendingMessage"
+        placeholder="Ask a question..."
+        aria-label="Question"
+      />
+      <button type="submit" [disabled]="sendingMessage">Send</button>
+    </form>
+  </main>
+</div>

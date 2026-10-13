@@ -1,0 +1,36 @@
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: prototype_cloude
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' || mongo --quiet --eval 'db.runCommand({ ping: 1 }).ok'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  admin:
+    build:
+      context: ./admin
+    env_file:
+      - ./admin/.env
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "8003:8000"
+
+  user:
+    build:
+      context: ./User
+    ports:
+      - "8502:8501"
+
+volumes:
+  mongo_data:

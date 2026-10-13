@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-multipart
+
+boto3
+pypdf
+
+langchain
+langchain-aws
+langchain-community
+langchain-text-splitters
+
+pymongo
+PyJWT>=2.10,<3
+argon2-cffi>=23.1,<26

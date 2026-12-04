@@ -22,9 +22,11 @@ compliance.
 2. **Upload and masking:** The API accepts bounded PDF uploads only (10 MiB by
    default, configurable up to 100 MiB). It checks the filename extension,
    MIME type, and PDF signature. Common emails, phone numbers, credential-like
-   assignments/tokens, known API-key formats, US SSNs, and trusted operator
-   configured patterns are masked before document chunks are embedded by
-   Bedrock. Masked chunks and embeddings are stored in S3; the original PDF is
+   assignments/tokens, known API-key formats, US SSNs, city and address fields,
+   and trusted operator configured patterns are masked before document chunks
+   are embedded by Bedrock. City names are masked when labeled as a city field;
+   address fields are masked in full. Masked chunks and embeddings are stored in
+   S3; the original PDF is
    retained in S3 with server-side encryption (SSE-S3 by default, or SSE-KMS
    when `S3_KMS_KEY_ID` is configured).
 3. **Question and generation:** Questions are redacted before embedding,

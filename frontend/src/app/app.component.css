@@ -53,20 +53,54 @@ input {
   cursor: pointer;
 }
 
-.history-section {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+.documents-section {
   padding: 0 20px 18px;
-  min-height: 0;
 }
 
+.documents-section h2,
 .history-section h2 {
   margin: 0 0 12px;
   color: #94a3b8;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.document-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  overflow-y: auto;
+  color: #e2e8f0;
+  font-size: 0.875rem;
+}
+
+.upload-document-button {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 10px;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.upload-document-button input {
+  display: none;
+}
+
+.upload-error {
+  color: #fecdd3;
+}
+
+.upload-success {
+  color: #bbf7d0;
+}
+
+.history-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 20px 18px;
+  min-height: 0;
 }
 
 .history-list {
@@ -383,6 +417,8 @@ input {
   background: rgba(127, 29, 29, 0.12);
   border-color: rgba(190, 24, 93, 0.32);
 }
+
+
 
 .status-pill {
   align-self: flex-start;

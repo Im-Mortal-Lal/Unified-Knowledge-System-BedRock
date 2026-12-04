@@ -18,20 +18,27 @@ from services.auth_service import (
     set_csrf_cookie,
     set_session_cookies,
 )
-from services.chat_service import generate_answer
+from services.chat_service import generate_answer, generate_general_answer
 from services.conversation_service import (
-    add_message,
+    add_exchange,
     create_conversation,
     delete_conversation,
     get_all_conversations,
     get_conversation,
+    get_conversation_context,
+    update_conversation_title,
 )
 from services.document_access_service import (
+    get_accessible_documents,
     get_accessible_document_ids,
     list_accessible_documents,
     register_document,
 )
-from services.document_service import process_document
+from services.document_service import InvalidDocumentError, process_document
+from services.employee_aggregation_service import (
+    aggregate_employee_records,
+    is_employee_count_question,
+)
 from services.mongodb_service import check_mongodb
 from services.privacy_service import redact_sensitive_data
 from services.user_service import (
@@ -55,8 +62,14 @@ if MAX_UPLOAD_BYTES < 1 or MAX_UPLOAD_BYTES > 100 * 1024 * 1024:
 
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=10000)
-    document_ids: list[str] = Field(min_length=1, max_length=100)
+    document_ids: list[str] = Field(default_factory=list, max_length=100)
+    use_documents: bool | None = None
+    session_id: str | None = Field(default=None, max_length=64)
     conversation_id: str | None = Field(default=None, max_length=64)
+
+
+class ConversationTitleRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
 
 
 class CredentialsRequest(BaseModel):
@@ -187,7 +200,7 @@ def login(data: CredentialsRequest, response: Response):
         identity, session_token, csrf_token = user_identity(user)
         set_session_cookies(response, session_token, csrf_token)
         return {**identity, "csrf_token": csrf_token}
-    except ValueError:
+    except InvalidDocumentError:
         raise HTTPException(
             status_code=401,
             detail="Email or password is incorrect.",
@@ -315,31 +328,38 @@ async def upload_document(
 
     filename = Path((file.filename or "").replace("\\", "/")).name
     filename = "".join(character for character in filename if character.isprintable())[:255]
-    if not filename.lower().endswith(
-        ".pdf"
-    ):
-
+    extension = Path(filename).suffix.lower()
+    if extension not in {".pdf", ".csv"}:
         raise HTTPException(
-
             status_code=400,
-
-            detail=
-                "Only PDF files are allowed"
-
+            detail="Only PDF and CSV files are allowed.",
         )
 
-
-    if file.content_type != "application/pdf":
-        raise HTTPException(status_code=400, detail="Only PDF files are allowed.")
+    accepted_types = (
+        {"application/pdf"}
+        if extension == ".pdf"
+        else {
+            "text/csv",
+            "application/csv",
+            "application/vnd.ms-excel",
+            "text/plain",
+            "application/octet-stream",
+        }
+    )
+    if file.content_type not in accepted_types:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid content type for {extension[1:].upper()} file.",
+        )
 
     try:
         file_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(file_bytes) > MAX_UPLOAD_BYTES:
             raise HTTPException(
                 status_code=413,
-                detail="The PDF exceeds the maximum upload size.",
+                detail="The file exceeds the maximum upload size.",
             )
-        if not file_bytes.startswith(b"%PDF-"):
+        if extension == ".pdf" and not file_bytes.startswith(b"%PDF-"):
             raise HTTPException(
                 status_code=400,
                 detail="The uploaded file is not a valid PDF.",
@@ -370,6 +390,11 @@ async def upload_document(
 
     except HTTPException:
         raise
+    except InvalidDocumentError:
+        raise HTTPException(
+            status_code=400,
+            detail="The file is invalid or could not be parsed.",
+        ) from None
     except Exception as exc:
 
         logger.error("Document upload failed (%s)", type(exc).__name__)
@@ -395,13 +420,14 @@ def create_new_conversation(request: Request):
         conversation = create_conversation("New Chat", request.state.user)
 
         return {
-
             "conversation_id":
-                str(conversation["_id"]),
-
+                conversation.get("session_id", str(conversation["_id"])),
+            "session_id":
+                conversation.get("session_id", str(conversation["_id"])),
             "title":
-                conversation["title"]
-
+                conversation["title"],
+            "created_at": conversation.get("created_at"),
+            "updated_at": conversation.get("updated_at"),
         }
 
     except Exception as exc:
@@ -422,14 +448,20 @@ def create_new_conversation(request: Request):
 # ============================================================
 
 @app.get("/conversations")
-def list_conversations(request: Request):
+def list_conversations(
+    request: Request,
+    limit: int | None = None,
+    offset: int = 0,
+):
+    if (limit is not None and (limit < 1 or limit > 100)) or offset < 0:
+        raise HTTPException(status_code=400, detail="Pagination values are invalid.")
 
     try:
 
         return {
 
             "conversations":
-                get_all_conversations(request.state.user)
+                get_all_conversations(request.state.user, limit=limit, offset=offset)
 
         }
 
@@ -499,6 +531,28 @@ def get_single_conversation(
             detail="The service is temporarily unavailable."
 
         )
+
+
+@app.patch("/conversations/{conversation_id}")
+def rename_conversation(
+    conversation_id: str,
+    data: ConversationTitleRequest,
+    request: Request,
+):
+    title = redact_sensitive_data(data.title.strip())
+    if not title:
+        raise HTTPException(status_code=400, detail="A conversation title is required.")
+    try:
+        update_conversation_title(conversation_id, title, request.state.user)
+        return {"session_id": conversation_id, "title": title}
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Conversation not found.") from None
+    except Exception as exc:
+        logger.error("Conversation rename failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=500,
+            detail="The service is temporarily unavailable.",
+        ) from None
 
 
 # ============================================================
@@ -574,45 +628,95 @@ async def chat(data: ChatRequest, request: Request):
         question = redact_sensitive_data(data.question.strip())
         if not question:
             raise HTTPException(status_code=400, detail="Question is required.")
-        document_ids = get_accessible_document_ids(data.document_ids, user)
-        if document_ids is None:
+        if (
+            data.session_id
+            and data.conversation_id
+            and data.session_id != data.conversation_id
+        ):
             raise HTTPException(
-                status_code=404,
-                detail="A selected document was not found or is not accessible.",
+                status_code=400,
+                detail="Conflicting session identifiers were supplied.",
             )
+        conversation_id = data.session_id or data.conversation_id
+        use_documents = (
+            data.use_documents
+            if data.use_documents is not None
+            else bool(data.document_ids)
+        )
+        if use_documents:
+            if not data.document_ids:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Select at least one document or turn off document context.",
+                )
+            document_ids = get_accessible_document_ids(data.document_ids, user)
+            if document_ids is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="A selected document was not found or is not accessible.",
+                )
+        else:
+            document_ids = []
 
-        conversation_id = data.conversation_id
+        conversation_history = []
         if conversation_id:
             if not get_conversation(conversation_id, user):
                 raise HTTPException(
                     status_code=404,
                     detail="Conversation not found.",
                 )
-        result = generate_answer(
-            question=question,
-            document_ids=document_ids,
-            top_k=5,
-        )
-        if not conversation_id:
-            conversation = create_conversation(question[:60], user)
-            conversation_id = str(conversation["_id"])
+            conversation_history = get_conversation_context(conversation_id, user)
+            if conversation_history is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Conversation not found.",
+                )
+        else:
+            conversation = create_conversation("New Chat", user)
+            conversation_id = conversation.get(
+                "session_id", str(conversation["_id"])
+            )
 
-        add_message(
-            conversation_id=conversation_id,
-            role="user",
-            content=question,
-            user=user,
-        )
+        if use_documents and is_employee_count_question(question):
+            authorized_documents = get_accessible_documents(document_ids, user)
+            if authorized_documents is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="A selected document was not found or is not accessible.",
+                )
+            result = aggregate_employee_records(question, authorized_documents)
+        elif use_documents:
+            result = generate_answer(
+                question=question,
+                document_ids=document_ids,
+                top_k=8,
+                conversation_history=conversation_history,
+            )
+        else:
+            result = generate_general_answer(
+                question=question,
+                conversation_history=conversation_history,
+            )
 
-        add_message(
-            conversation_id=conversation_id,
-            role="assistant",
-            content=result["answer"],
-            user=user,
-            sources=result.get("sources", []),
-        )
+        try:
+            add_exchange(
+                conversation_id=conversation_id,
+                question=question,
+                answer=result["answer"],
+                user=user,
+                sources=result.get("sources", []),
+            )
+        except ValueError:
+            raise HTTPException(
+                status_code=404,
+                detail="Conversation not found.",
+            ) from None
 
-        return {**result, "conversation_id": conversation_id}
+        return {
+            **result,
+            "conversation_id": conversation_id,
+            "session_id": conversation_id,
+        }
     except HTTPException:
         raise
     except Exception as exc:

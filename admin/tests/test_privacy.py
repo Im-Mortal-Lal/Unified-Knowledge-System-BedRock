@@ -80,6 +80,32 @@ class PrivacyDetectionTests(unittest.TestCase):
         self.assertIn("api_key", detect_sensitive_data(value))
         self.assertNotIn(value, redact_sensitive_data(value))
 
+    def test_masks_city_and_address_fields_without_masking_ordinary_mentions(self):
+        message = (
+            'City: New York; address: "123 Main St, Seattle, WA"; '
+            "city_name=Boston"
+        )
+
+        self.assertIn("city", detect_sensitive_data(message))
+        self.assertIn("address", detect_sensitive_data(message))
+        redacted = redact_sensitive_data(message)
+        self.assertIn("City: [REDACTED_CITY]", redacted)
+        self.assertIn('address: "[REDACTED_ADDRESS]"', redacted)
+        self.assertIn("city_name=[REDACTED_CITY]", redacted)
+        self.assertNotIn("New York", redacted)
+        self.assertNotIn("Seattle", redacted)
+        self.assertNotIn("Boston", redacted)
+        self.assertEqual(
+            redact_sensitive_data("I moved from Boston to Seattle."),
+            "I moved from Boston to Seattle.",
+        )
+        self.assertEqual(
+            redact_sensitive_data(
+                '{"city": "Boston", "address": "123 Main St, Seattle"}'
+            ),
+            '{"city": "[REDACTED_CITY]", "address": "[REDACTED_ADDRESS]"}',
+        )
+
     def test_ordinary_questions_are_not_blocked_or_changed(self):
         question = "How does password reset work in the onboarding process?"
         self.assertEqual(redact_sensitive_data(question), question)
@@ -197,7 +223,11 @@ class AuthenticationCookieTests(unittest.TestCase):
         self.client.cookies.set("csrf_token", csrf_token)
         with patch(
             "app.create_conversation",
-            return_value={"_id": ObjectId(CONVERSATION_ID), "title": "New Chat"},
+            return_value={
+                "_id": ObjectId(CONVERSATION_ID),
+                "session_id": CONVERSATION_ID,
+                "title": "New Chat",
+            },
         ):
             response = self.client.post(
                 "/conversations",
@@ -206,6 +236,7 @@ class AuthenticationCookieTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["conversation_id"], CONVERSATION_ID)
+        self.assertEqual(response.json()["session_id"], CONVERSATION_ID)
 
     def test_expired_and_invalid_jwts_are_rejected(self):
         for token in (_token(expires_in=-1), "not-a-jwt"):
@@ -328,6 +359,67 @@ class PrivacyApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         generate.assert_not_called()
 
+    def test_rag_follow_up_uses_only_the_selected_session_history(self):
+        session_a = CONVERSATION_ID
+        session_b = "650000000000000000000002"
+        history_a = [
+            {"role": "user", "content": "Summarize the uploaded policy."},
+            {"role": "assistant", "content": "It covers leave and exceptions."},
+        ]
+        with patch(
+            "app.get_conversation",
+            side_effect=lambda session_id, user: (
+                {"session_id": session_id} if session_id in {session_a, session_b} else None
+            ),
+        ), patch(
+            "app.get_conversation_context",
+            side_effect=lambda session_id, user: history_a if session_id == session_a else [],
+        ), patch(
+            "app.get_accessible_document_ids",
+            return_value=["doc-1"],
+        ), patch(
+            "app.generate_answer",
+            return_value={"answer": "The exceptions are listed in section 4.", "sources": []},
+        ) as generate, patch("app.add_exchange"):
+            first = self.client.post(
+                "/chat",
+                headers=self.headers,
+                json={
+                    "question": "What are its exceptions?",
+                    "document_ids": ["doc-1"],
+                    "session_id": session_a,
+                },
+            )
+            second = self.client.post(
+                "/chat",
+                headers=self.headers,
+                json={
+                    "question": "What are its exceptions?",
+                    "document_ids": ["doc-1"],
+                    "session_id": session_b,
+                },
+            )
+
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(generate.call_args_list[0].kwargs["conversation_history"], history_a)
+        self.assertEqual(generate.call_args_list[1].kwargs["conversation_history"], [])
+        self.assertEqual(first.json()["session_id"], session_a)
+        self.assertEqual(second.json()["session_id"], session_b)
+
+    def test_conflicting_session_identifiers_are_rejected(self):
+        response = self.client.post(
+            "/chat",
+            headers=self.headers,
+            json={
+                "question": "Continue this chat.",
+                "session_id": CONVERSATION_ID,
+                "conversation_id": "650000000000000000000002",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+
     def test_conversation_read_and_delete_are_owner_scoped(self):
         with patch("app.get_conversation", return_value=None), patch(
             "app.delete_conversation", return_value=False
@@ -341,6 +433,35 @@ class PrivacyApiTests(unittest.TestCase):
 
         self.assertEqual(read.status_code, 404)
         self.assertEqual(deleted.status_code, 404)
+
+    def test_owner_can_rename_conversation(self):
+        with patch("app.update_conversation_title") as rename:
+            response = self.client.patch(
+                f"/conversations/{CONVERSATION_ID}",
+                headers=self.headers,
+                json={"title": "Policy follow-up"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["title"], "Policy follow-up")
+        rename.assert_called_once_with(
+            CONVERSATION_ID,
+            "Policy follow-up",
+            UserContext(user_id="user-1", organization_id="org-1"),
+        )
+
+    def test_another_users_conversation_cannot_be_renamed(self):
+        with patch(
+            "app.update_conversation_title",
+            side_effect=ValueError("Conversation not found"),
+        ):
+            response = self.client.patch(
+                f"/conversations/{CONVERSATION_ID}",
+                headers=self.headers,
+                json={"title": "Unauthorized edit"},
+            )
+
+        self.assertEqual(response.status_code, 404)
 
     def test_owner_can_delete_conversation_history(self):
         with patch("app.delete_conversation", return_value=True) as delete:
@@ -357,9 +478,13 @@ class PrivacyApiTests(unittest.TestCase):
 
     def test_safe_error_response_and_diagnostic_logs_do_not_echo_input(self):
         secret = "synthetic-test-secret-never-log"
-        with patch("app.get_accessible_document_ids", return_value=["doc-1"]), patch(
+        with patch("app.create_conversation", return_value={"_id": ObjectId(CONVERSATION_ID)}), patch(
+            "app.get_accessible_document_ids", return_value=["doc-1"]
+        ), patch(
             "app.generate_answer", side_effect=RuntimeError(secret)
-        ), self.assertLogs("app", level=logging.ERROR) as captured:
+        ), patch("app.add_exchange") as save_exchange, self.assertLogs(
+            "app", level=logging.ERROR
+        ) as captured:
             response = self.client.post(
                 "/chat",
                 headers=self.headers,
@@ -373,6 +498,7 @@ class PrivacyApiTests(unittest.TestCase):
         )
         self.assertNotIn(secret, response.text)
         self.assertNotIn(secret, "\n".join(captured.output))
+        save_exchange.assert_not_called()
 
     def test_sensitive_question_is_redacted_before_storage_and_answering(self):
         question = "Send a copy to test.person@example.invalid"
@@ -382,7 +508,7 @@ class PrivacyApiTests(unittest.TestCase):
         ), patch(
             "app.generate_answer",
             return_value={"answer": "Done.", "sources": []},
-        ) as generate, patch("app.add_message") as save_message:
+        ) as generate, patch("app.add_exchange") as save_exchange:
             response = self.client.post(
                 "/chat",
                 headers=self.headers,
@@ -391,7 +517,10 @@ class PrivacyApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(generate.call_args.kwargs["question"], "Send a copy to [REDACTED_EMAIL]")
-        self.assertEqual(save_message.call_args_list[0].kwargs["content"], "Send a copy to [REDACTED_EMAIL]")
+        self.assertEqual(
+            save_exchange.call_args.kwargs["question"],
+            "Send a copy to [REDACTED_EMAIL]",
+        )
         self.assertEqual(response.json()["answer"], "Done.")
 
     def test_normal_rag_question_answering_remains_available(self):
@@ -404,7 +533,7 @@ class PrivacyApiTests(unittest.TestCase):
                 "answer": "The policy takes effect immediately.",
                 "sources": [{"document_id": "doc-1", "chunk_id": "chunk-1"}],
             },
-        ), patch("app.add_message"):
+        ) as generate, patch("app.add_exchange"):
             response = self.client.post(
                 "/chat",
                 headers=self.headers,
@@ -418,8 +547,84 @@ class PrivacyApiTests(unittest.TestCase):
         self.assertEqual(response.json()["answer"], "The policy takes effect immediately.")
         self.assertEqual(response.json()["sources"][0]["document_id"], "doc-1")
         self.assertEqual(response.json()["conversation_id"], CONVERSATION_ID)
+        generate.assert_called_once_with(
+            question="When does the policy take effect?",
+            document_ids=["doc-1"],
+            top_k=8,
+            conversation_history=[],
+        )
 
-    def test_rejects_non_pdf_uploads(self):
+    def test_general_question_does_not_require_or_access_uploaded_documents(self):
+        with patch("app.get_accessible_document_ids") as access_documents, patch(
+            "app.create_conversation",
+            return_value={"_id": ObjectId(CONVERSATION_ID)},
+        ), patch(
+            "app.generate_general_answer",
+            return_value={"answer": "A DC motor converts direct-current electrical energy into mechanical rotation.", "sources": []},
+        ) as generate, patch("app.generate_answer") as generate_rag, patch(
+            "app.add_exchange"
+        ):
+            response = self.client.post(
+                "/chat",
+                headers=self.headers,
+                json={"question": "What is a DC motor?"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["sources"], [])
+        self.assertEqual(response.json()["conversation_id"], CONVERSATION_ID)
+        generate.assert_called_once_with(
+            question="What is a DC motor?",
+            conversation_history=[],
+        )
+        generate_rag.assert_not_called()
+        access_documents.assert_not_called()
+
+    def test_document_context_can_be_explicitly_disabled(self):
+        with patch("app.get_accessible_document_ids") as access_documents, patch(
+            "app.create_conversation",
+            return_value={"_id": ObjectId(CONVERSATION_ID)},
+        ), patch(
+            "app.generate_general_answer",
+            return_value={"answer": "A general answer.", "sources": []},
+        ) as generate, patch("app.aggregate_employee_records") as aggregate, patch(
+            "app.add_exchange"
+        ):
+            response = self.client.post(
+                "/chat",
+                headers=self.headers,
+                json={
+                    "question": "What is a DC motor?",
+                    "document_ids": ["doc-1"],
+                    "use_documents": False,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        generate.assert_called_once_with(
+            question="What is a DC motor?",
+            conversation_history=[],
+        )
+        aggregate.assert_not_called()
+        access_documents.assert_not_called()
+
+    def test_document_context_requires_at_least_one_document_when_enabled(self):
+        response = self.client.post(
+            "/chat",
+            headers=self.headers,
+            json={
+                "question": "Summarize the PDF.",
+                "use_documents": True,
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"],
+            "Select at least one document or turn off document context.",
+        )
+
+    def test_rejects_unsupported_document_extensions(self):
         with patch("app.process_document") as process:
             response = self.client.post(
                 "/documents",
@@ -428,6 +633,109 @@ class PrivacyApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 400)
         process.assert_not_called()
+
+    def test_csv_employee_count_uses_all_authorized_files_instead_of_top_k(self):
+        selected_ids = ["csv-1", "pdf-2"]
+        authorized_files = [
+            {"document_id": "csv-1", "filename": "employees.csv", "file_type": "csv"},
+            {"document_id": "pdf-2", "filename": "roster.pdf", "file_type": "pdf"},
+        ]
+        with patch(
+            "app.get_accessible_document_ids",
+            return_value=selected_ids,
+        ), patch(
+            "app.get_accessible_documents",
+            return_value=authorized_files,
+        ) as access_files, patch(
+            "app.aggregate_employee_records",
+            return_value={
+                "answer": "Counted 10 unique employee records.",
+                "sources": [
+                    {"document_id": "csv-1", "filename": "employees.csv"},
+                    {"document_id": "pdf-2", "filename": "roster.pdf"},
+                ],
+            },
+        ) as aggregate, patch("app.generate_answer") as semantic_rag, patch(
+            "app.get_conversation",
+            return_value={"session_id": CONVERSATION_ID},
+        ), patch(
+            "app.get_conversation_context",
+            return_value=[],
+        ), patch(
+            "app.create_conversation",
+            return_value={"_id": ObjectId(CONVERSATION_ID), "session_id": CONVERSATION_ID},
+        ), patch("app.add_exchange"):
+            response = self.client.post(
+                "/chat",
+                headers=self.headers,
+                json={
+                    "question": "Tell total no. of employees present in the company",
+                    "document_ids": selected_ids,
+                    "use_documents": True,
+                    "session_id": CONVERSATION_ID,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["answer"], "Counted 10 unique employee records.")
+        access_files.assert_called_once_with(
+            selected_ids,
+            UserContext(user_id="user-1", organization_id="org-1"),
+        )
+        aggregate.assert_called_once_with(
+            "Tell total no. of employees present in the company",
+            authorized_files,
+        )
+        semantic_rag.assert_not_called()
+
+    def test_employee_count_rejects_unauthorized_document_before_aggregation(self):
+        with patch(
+            "app.get_accessible_document_ids",
+            return_value=None,
+        ), patch("app.aggregate_employee_records") as aggregate:
+            response = self.client.post(
+                "/chat",
+                headers=self.headers,
+                json={
+                    "question": "How many employees are there?",
+                    "document_ids": ["other-tenant-file"],
+                    "use_documents": True,
+                },
+            )
+
+        self.assertEqual(response.status_code, 404)
+        aggregate.assert_not_called()
+
+    def test_csv_upload_is_validated_registered_and_available_as_a_document(self):
+        with patch(
+            "app.process_document",
+            return_value={
+                "document_id": "csv-doc",
+                "filename": "employees.csv",
+                "file_type": "csv",
+                "records": 2,
+                "chunks": 2,
+            },
+        ) as process, patch("app.register_document") as register:
+            response = self.client.post(
+                "/documents",
+                headers=self.headers,
+                files={
+                    "file": (
+                        "employees.csv",
+                        b"employee_id,name\nE1,Ada\n",
+                        "text/csv",
+                    )
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        process.assert_called_once()
+        register.assert_called_once_with(
+            "csv-doc",
+            "employees.csv",
+            UserContext(user_id="user-1", organization_id="org-1"),
+        )
 
     def test_validated_pdf_upload_is_registered_for_the_authenticated_tenant(self):
         with patch(

@@ -12,12 +12,14 @@ export class ChatService {
   sendMessage(
     question: string,
     documentIds: string[],
-    conversationId?: string
+    conversationId?: string,
+    useDocuments = documentIds.length > 0
   ): Observable<ChatResponse> {
     const request = {
       question,
       document_ids: documentIds,
-      conversation_id: conversationId
+      use_documents: useDocuments,
+      session_id: conversationId
     };
 
     return this.apiService.sendChat(request).pipe(

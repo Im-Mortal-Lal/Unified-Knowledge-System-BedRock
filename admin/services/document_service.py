@@ -1,25 +1,40 @@
+import csv
+import io
 import uuid
 
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pypdf.errors import PdfReadError
 from services.privacy_service import redact_sensitive_data
 from services.pdf_service import process_pdf
 from services.embedding_service import generate_embeddings
 from services.s3_service import upload_pdf, upload_chunk
 
 
+class InvalidDocumentError(ValueError):
+    pass
+
+
 def process_document(
     file_bytes,
     filename
 ):
-
-    # -------------------------
-    # PDF processing
-    # -------------------------
-
-    result = process_pdf(file_bytes)
-
-    document_id = result["document_id"]
-    documents = result["chunks"]
-    pages = result["pages"]
+    extension = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    document_id = str(uuid.uuid4())
+    record_count = None
+    if extension == "pdf":
+        try:
+            result = process_pdf(file_bytes)
+        except PdfReadError as exc:
+            raise InvalidDocumentError("The PDF could not be parsed.") from exc
+        document_id = result["document_id"]
+        documents = result["chunks"]
+        page_count = len(result["pages"])
+    elif extension == "csv":
+        documents, record_count = _process_csv(file_bytes)
+        page_count = 0
+    else:
+        raise InvalidDocumentError("Only PDF and CSV documents are supported")
 
     for document in documents:
         document.page_content = redact_sensitive_data(document.page_content)
@@ -36,10 +51,17 @@ def process_document(
     # Upload original PDF
     # -------------------------
 
-    upload_pdf(
-        file_bytes,
-        document_id
-    )
+    if extension == "pdf":
+        upload_pdf(file_bytes, document_id)
+    else:
+        from services.s3_service import upload_original_document
+
+        upload_original_document(
+            file_bytes,
+            document_id,
+            filename,
+            "text/csv",
+        )
 
     # -------------------------
     # Upload chunks
@@ -80,7 +102,57 @@ def process_document(
 
         "filename": filename,
 
-        "pages": len(pages),
+        "file_type": extension,
 
-        "chunks": len(documents)
+        "pages": page_count,
+
+        "chunks": len(documents),
+
+        "records": record_count if extension == "csv" else None
     }
+
+
+def _process_csv(file_bytes):
+    try:
+        text = file_bytes.decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
+        if not reader.fieldnames or not any(
+            (header or "").strip() for header in reader.fieldnames
+        ):
+            raise InvalidDocumentError("The CSV must contain a header row.")
+
+        headers = [header.strip() if header else "" for header in reader.fieldnames]
+        if any(not header for header in headers):
+            raise InvalidDocumentError("The CSV contains an empty column name.")
+        if len({header.casefold() for header in headers}) != len(headers):
+            raise InvalidDocumentError("The CSV contains duplicate column names.")
+
+        rows = []
+        for row_number, row in enumerate(reader, start=2):
+            if None in row or any(value is None for value in row.values()):
+                raise InvalidDocumentError(
+                    f"The CSV row {row_number} does not match the header columns."
+                )
+            values = [
+                f"{header}: {(row.get(original) or '').strip()}"
+                for header, original in zip(headers, reader.fieldnames)
+            ]
+            if not any(value.split(": ", 1)[1] for value in values):
+                continue
+            rows.append(f"Row {row_number}: " + "; ".join(values))
+        if not rows:
+            raise InvalidDocumentError("The CSV contains no data records.")
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=1000,
+            chunk_overlap=200,
+        )
+        chunks = splitter.split_text("\n".join(rows))
+        documents = [
+            Document(page_content=chunk, metadata={"chunk_index": index})
+            for index, chunk in enumerate(chunks)
+        ]
+        return documents, len(rows)
+    except UnicodeDecodeError as exc:
+        raise InvalidDocumentError("The CSV must be UTF-8 encoded.") from exc
+    except csv.Error as exc:
+        raise InvalidDocumentError("The CSV format is invalid.") from exc

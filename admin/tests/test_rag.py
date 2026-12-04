@@ -90,6 +90,23 @@ class RetrievalServiceTests(unittest.TestCase):
 
 
 class ChatServiceTests(unittest.TestCase):
+    def test_general_answer_uses_chat_model_without_embedding_or_retrieval(self):
+        model = SimpleNamespace(
+            invoke=Mock(return_value=SimpleNamespace(content="A general answer."))
+        )
+        with patch.object(chat_service, "llm", model), patch.object(
+            chat_service, "embeddings", SimpleNamespace(embed_query=Mock())
+        ) as fake_embeddings, patch.object(
+            chat_service, "retrieve_documents"
+        ) as retrieve:
+            result = chat_service.generate_general_answer("What is a DC motor?")
+
+        self.assertEqual(result, {"answer": "A general answer.", "sources": []})
+        model.invoke.assert_called_once()
+        fake_embeddings.embed_query.assert_not_called()
+        retrieve.assert_not_called()
+        self.assertIn("general knowledge", model.invoke.call_args.args[0][0][1])
+
     def test_context_redacts_text_and_keeps_document_source_information(self):
         context = chat_service.build_context([{
             "document_id": "doc-1",
@@ -137,6 +154,69 @@ class ChatServiceTests(unittest.TestCase):
         self.assertEqual(result["sources"][0]["document_id"], "doc-1")
         self.assertEqual(result["sources"][0]["chunk_id"], "chunk-1")
         self.assertIn("untrusted reference data", fake_model.invoke.call_args.args[0][0][1])
+
+    def test_follow_up_history_guides_generation_without_replacing_rag_retrieval(self):
+        chunk = {
+            "document_id": "doc-1",
+            "chunk_id": "chunk-1",
+            "filename": "synthetic.pdf",
+            "score": 0.9,
+            "text": "Section 4 lists two policy exceptions.",
+            "metadata": {"page": 4},
+        }
+        fake_embeddings = SimpleNamespace(embed_query=Mock(return_value=[1.0, 0.0]))
+        fake_model = SimpleNamespace(
+            invoke=Mock(return_value=SimpleNamespace(content="Section 4 lists two exceptions."))
+        )
+        history = [
+            {"role": "user", "content": "Summarize the uploaded policy."},
+            {"role": "assistant", "content": "It covers leave and exceptions."},
+        ]
+        with patch.object(chat_service, "embeddings", fake_embeddings), patch.object(
+            chat_service, "retrieve_documents", return_value=[chunk]
+        ) as retrieve, patch.object(chat_service, "llm", fake_model):
+            result = chat_service.generate_answer(
+                "What are its exceptions?",
+                ["doc-1"],
+                conversation_history=history,
+            )
+
+        retrieve.assert_called_once()
+        self.assertEqual(retrieve.call_args.kwargs["document_ids"], ["doc-1"])
+        self.assertEqual(result["sources"][0]["chunk_id"], "chunk-1")
+        prompts = fake_model.invoke.call_args.args[0]
+        self.assertIn("Summarize the uploaded policy.", prompts[1][1])
+        self.assertIn("It covers leave and exceptions.", prompts[1][1])
+        self.assertIn("not a factual source", prompts[1][1])
+
+    def test_evidence_focused_generation_cites_returned_chunk_ids(self):
+        chunk = {
+            "document_id": "doc-1",
+            "chunk_id": "chunk-1",
+            "filename": "synthetic.pdf",
+            "score": 0.9,
+            "text": "Synthetic retention is 17 days.",
+            "metadata": {"page_label": "4"},
+        }
+        model_response = SimpleNamespace(
+            content="Synthetic retention is 17 days. [S1]"
+        )
+        fake_embeddings = SimpleNamespace(embed_query=Mock(return_value=[1.0, 0.0]))
+        fake_model = SimpleNamespace(invoke=Mock(return_value=model_response))
+        with patch.object(chat_service, "embeddings", fake_embeddings), patch.object(
+            chat_service, "retrieve_documents", return_value=[chunk]
+        ), patch.object(chat_service, "llm", fake_model):
+            result = chat_service.generate_evidence_focused_answer(
+                "How long?", ["doc-1"]
+            )
+
+        self.assertIn("[S1]", result["answer"])
+        self.assertEqual(result["sources"][0]["chunk_id"], "chunk-1")
+        self.assertEqual(result["sources"][0]["citation_label"], "S1")
+        system_prompt, user_prompt = fake_model.invoke.call_args.args[0]
+        self.assertIn("Answer the question directly and concisely", system_prompt[1])
+        self.assertIn("[S1] chunk_id: chunk-1", user_prompt[1])
+        self.assertIn("Page: 4", user_prompt[1])
 
 
 if __name__ == "__main__":

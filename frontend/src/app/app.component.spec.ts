@@ -63,4 +63,30 @@ describe('AppComponent', () => {
       'delete it'
     );
   });
+
+  it('should explain that a supported document is needed while allowing the user to type a question', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.empty-documents')?.textContent).toContain(
+      'Upload a PDF or employee CSV to start chatting.'
+    );
+    expect(compiled.querySelector('.upload-document-button')).not.toBeNull();
+    expect(compiled.querySelector<HTMLInputElement>('.composer input')?.disabled).toBeFalse();
+    expect(compiled.querySelector<HTMLButtonElement>('.composer button')?.disabled).toBeFalse();
+  });
+
+  it('should default to general questions and offer optional PDF context', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const contextToggle = compiled.querySelector<HTMLInputElement>(
+      'input[name="useUploadedDocuments"]'
+    );
+    expect(contextToggle).not.toBeNull();
+    expect(contextToggle?.checked).toBeFalse();
+    expect(compiled.querySelector('.context-description')?.textContent).toContain(
+      'General questions use the assistant’s knowledge'
+    );
+  });
 });

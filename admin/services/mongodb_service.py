@@ -28,6 +28,12 @@ def _ensure_indexes(db):
         [("owner_id", 1), ("organization_id", 1), ("updated_at", -1)],
         name="conversations_owner_org_updated",
     )
+    db["conversations"].create_index(
+        "session_id",
+        unique=True,
+        sparse=True,
+        name="conversations_session_id_unique",
+    )
 
 
 def get_db():

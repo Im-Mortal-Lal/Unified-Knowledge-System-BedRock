@@ -49,31 +49,74 @@
   <aside class="sidebar">
     <div class="sidebar-top">
       <h1>Document AI</h1>
-      <button class="new-chat-button" type="button" (click)="newChat()">+ New Chat</button>
+      <button class="new-chat-button" type="button" [disabled]="creatingSession || loadingConversations" (click)="newChat()">
+        {{ creatingSession ? 'Creating chat...' : '+ New Chat' }}
+      </button>
       <button class="logout-button" type="button" (click)="logout()">Sign out</button>
     </div>
+
+    <section class="documents-section" aria-labelledby="documents-heading">
+      <h2 id="documents-heading">Documents</h2>
+      <div *ngIf="loadingDocuments" class="status-text">Loading documents...</div>
+      <div *ngIf="!loadingDocuments && documentsError" class="status-text error-text" role="alert">
+        {{ documentsError }}
+      </div>
+      <p *ngIf="!loadingDocuments && !documentsError && documents.length === 0" class="empty-documents">
+        No documents yet. Upload a PDF or employee CSV to start chatting.
+      </p>
+      <ul *ngIf="documents.length" class="document-list">
+        <li *ngFor="let document of documents">
+          <label>
+            <input
+              type="checkbox"
+              [checked]="selectedDocuments.includes(document.document_id)"
+              (change)="onDocumentSelectionChange(document.document_id, $event)"
+            />
+            {{ document.filename }}
+            <span class="document-type">({{ document.file_type || 'pdf' }})</span>
+          </label>
+        </li>
+      </ul>
+      <label class="upload-document-button">
+        {{ uploadingDocument ? 'Uploading document...' : 'Upload PDF or CSV' }}
+        <input
+          type="file"
+          accept="application/pdf,.pdf,text/csv,.csv"
+          [disabled]="uploadingDocument"
+          (change)="uploadDocument($event)"
+        />
+      </label>
+      <p *ngIf="documentUploadError" class="upload-message upload-error" role="alert">
+        {{ documentUploadError }}
+      </p>
+      <p *ngIf="documentUploadSuccess" class="upload-message upload-success" role="status">
+        {{ documentUploadSuccess }}
+      </p>
+    </section>
 
     <section class="history-section">
       <h2>Chat History</h2>
 
-      <div *ngIf="loadingDocuments" class="status-text">Loading documents...</div>
-      <div *ngIf="!loadingDocuments && documentsError" class="status-text error-text">
-        {{ documentsError }}
-      </div>
-
+      <div *ngIf="loadingConversations" class="status-text">Loading conversations...</div>
+      <div *ngIf="historyError" class="status-text error-text" role="alert">{{ historyError }}</div>
       <div class="history-list" *ngIf="sessions.length; else emptyHistory">
         <div
           class="history-row"
           *ngFor="let session of sessions"
           [class.active]="session.id === activeSessionId"
         >
-          <button type="button" class="history-select" (click)="selectSession(session.id)">
+          <button
+            type="button"
+            class="history-select"
+            [disabled]="sendingMessage || creatingSession"
+            (click)="selectSession(session.id)"
+          >
             {{ session.title }}
           </button>
           <button
             type="button"
             class="delete-history-button"
-            [disabled]="deletingSessionId === session.id"
+            [disabled]="deletingSessionId === session.id || sendingMessage || creatingSession"
             [attr.aria-label]="'Delete conversation ' + session.title"
             (click)="deleteSession($event, session)"
           >
@@ -83,7 +126,7 @@
       </div>
 
       <ng-template #emptyHistory>
-        <div class="empty-history">No conversations yet.</div>
+        <div class="empty-history" *ngIf="!loadingConversations && !historyError">No conversations yet.</div>
       </ng-template>
     </section>
     <p class="privacy-notice">
@@ -95,10 +138,27 @@
   <main class="chat-panel">
     <header class="chat-header">
       <h2>{{ activeSession?.title || 'Document Assistant' }}</h2>
+      <label class="context-toggle">
+        <input
+          type="checkbox"
+          [(ngModel)]="useUploadedDocuments"
+          name="useUploadedDocuments"
+          [disabled]="documents.length === 0 || loadingDocuments"
+        />
+        Use uploaded documents as context
+      </label>
+      <p class="context-description">
+        {{ loadingDocuments
+          ? 'Checking your authorized documents...'
+          : useUploadedDocuments
+          ? 'Answers use all selected authorized PDFs and CSV files; company-record count questions are calculated from the full selected records.'
+          : 'General questions use the assistant’s knowledge; uploaded document context is off.' }}
+      </p>
     </header>
 
     <section class="messages-panel" aria-live="polite">
-      <div *ngIf="messages.length === 0 && !sendingMessage && !chatError" class="empty-state">
+      <div *ngIf="activeSession?.loading" class="status-pill">Loading conversation...</div>
+      <div *ngIf="messages.length === 0 && !sendingMessage && !activeSession?.loading && !chatError" class="empty-state">
         Start a conversation by asking a question.
       </div>
 
@@ -121,6 +181,10 @@
             <ul class="source-list">
               <li *ngFor="let source of message.sources">
                 <div class="source-name">{{ source.filename || source.document_id }}</div>
+                <div *ngIf="source.chunk_id" class="source-chunk">
+                  <span *ngIf="source.citation_label">[{{ source.citation_label }}] </span>
+                  Chunk: {{ source.chunk_id }}
+                </div>
               </li>
             </ul>
           </div>
@@ -136,11 +200,14 @@
         [(ngModel)]="currentQuestion"
         name="question"
         type="text"
-        [disabled]="sendingMessage"
+        [disabled]="sendingMessage || creatingSession || activeSession?.loading === true"
         placeholder="Ask a question..."
         aria-label="Question"
       />
-      <button type="submit" [disabled]="sendingMessage">Send</button>
+      <button
+        type="submit"
+        [disabled]="sendingMessage || creatingSession || activeSession?.loading === true"
+      >Send</button>
     </form>
   </main>
 </div>

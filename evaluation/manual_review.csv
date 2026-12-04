@@ -1,0 +1,456 @@
+question_id,category,question,expected_answer,baseline_answer,improved_answer,existing_prompt_k8_answer,baseline_retrieved_chunk_ids,improved_retrieved_chunk_ids,baseline_automated_score,improved_automated_score,baseline_quote_verified_faithfulness,improved_quote_verified_faithfulness,existing_prompt_k8_automated_score,human_review_status,human_reviewer,human_answer_score_0_to_5,human_faithfulness_assessment,human_retrieval_relevance_assessment,human_notes,evidence_focused_k8_answer,evidence_focused_k8_retrieved_chunk_ids,evidence_focused_k8_automated_score,evidence_focused_k8_quote_verified_faithfulness
+Q002,multi_evidence,"How many works does the survey cover, and how are they divided by topic?","It surveys ten works: four on organizational KM, three on AI-native architectures, and three on foundational RAG and knowledge-graph technical grounding.","### Answer
+
+The survey covers ten works, which are divided into three clusters by topic: organizational, AI-native, and foundational/technical-grounding.
+
+### Explanation
+
+#### Overview of the Survey
+
+The survey report titled ""AI for Industrial Knowledge Intelligence: A Literature Survey on Knowledge Management from Organizational Frameworks to Unified AI Architectures"" conducted by Soham Adivarekar, Veena Patil, Atharva Bagade, and Lalit Koturu under the guidance of Mrs. Mamta Tikiaria and Mrs. Shilpa Patil, covers a total of ten works. These works are categorized into three main clusters based on their focus and contributions.
+
+#### Clusters of Works
+
+1. **Organizational Cluster (Works [1]-[4])**
+    - **Focus:** These works are largely descriptive and diagnostic, employing survey instruments and statistical techniques to understand and analyze knowledge management (KM) practices within organizations.
+    - **Purpose:** To provide insights into how organizations adopt and implement KM systems, often focusing on public sector adoption and the conceptual models for KMS (Knowledge Management Systems) adoption.
+
+2. **AI-native Cluster (Works [5]-[7])**
+    - **Focus:** These works propose deployable architectures for AI-native KM systems, validated through quantitative benchmarks.
+    - **Purpose:** To present and validate deployable AI architectures that can be used in practical applications, emphasizing the integration of AI technologies in KM systems.
+
+3. **Foundational/Technical-Grounding Cluster (Works [8]-[10])**
+    - **Focus:** These works consist of the original architecture paper and two systematic surveys that provide the vocabulary, taxonomy, and representation-learning methods used to design and justify the proposed system.
+    - **Purpose:** To supply the foundational knowledge and technical grounding necessary for designing and understanding the proposed system, rather than reporting new empirical benchmarks.
+
+#### Comparative Analysis
+
+- **Table I** in the report summarizes these ten works, highlighting their contributions and how they fit into the overall survey.
+- A recurring theme across the works is the adaptive routing/weighting between complementary knowledge sources, such as vector versus graph memory, learning versus unlearning, and modality-specific information.
+
+#### Knowledge Acquisition and Applications
+
+- The survey reviews knowledge acquisition under various methods, including embedding-based ranking, relation-path reasoning, reinforcement-learning-based path finding, rule-based reasoning, and meta/few-shot relational learning.
+- Entity discovery methods such as recognition, typing, disambiguation, and cross-graph alignment are also covered.
+- Neural relation extraction techniques, including attention-based, GCN-based, adversarial, and reinforcement-learning-based instance selection, are discussed.
+- Knowledge-aware applications in language-representation pretraining, question answering, and recommender systems are explored, along with open problems in complex multi-hop reasoning and unifying various knowledge representation methods.
+
+#### Conclusion
+
+The survey provides a comprehensive overview of the current state of knowledge management systems, highlighting the integration of classical KM-lifecycle governance with AI technologies. By categorizing the surveyed works into three clusters, the report offers a structured understanding of the diverse approaches and methodologies in the field.","The survey covers ten works, which are divided into three clusters: organizational, AI-native, and foundational/technical-grounding. [S2]","### Direct Answer
+
+The survey covers ten works, which are divided into three main clusters by topic: organizational, AI-native, and foundational/technical-grounding.
+
+### Detailed Explanation
+
+#### Overview of the Survey
+
+The survey covers ten works, which are categorized into three clusters based on their focus and contributions:
+
+1. **Organizational Cluster (Works [1]-[4])**:
+   - These works are largely descriptive and diagnostic, utilizing survey instruments and statistical techniques to analyze knowledge management (KM) practices within organizations.
+   
+2. **AI-Native Cluster (Works [5]-[7])**:
+   - These works propose deployable architectures that are validated on quantitative benchmarks. They focus on AI-native KM solutions, integrating advanced machine learning and AI techniques.
+   
+3. **Foundational/Technical-Grounding Cluster (Works [8]-[10])**:
+   - This cluster consists of foundational papers and systematic surveys that provide the vocabulary, taxonomy, and representation-learning methods used to design and justify the proposed system. These works do not report new empirical benchmarks but supply the technical grounding for the system.
+
+#### Breakdown of the Works
+
+1. **Organizational Cluster (Works [1]-[4])**:
+   - **Work [1]**: Enterprise KM performance factor analysis using SPSS, with 17 indicators and 26 enterprises.
+   - **Work [2]**: Collaborative/wiki-based KM synthesis of 7C, 8C, and cognitive-system models.
+   - **Work [3]**: Public research-park KM using the Zack Framework and K-Gap survey with 20 respondents.
+   - **Work [4]**: Identifies knowledge gaps, leadership/media strategy.
+
+2. **AI-Native Cluster (Works [5]-[7])**:
+   - **Work [5]**: LLM agent with long-term memory using a dual vector+graph store and a learned DistilBERT router, achieving 73.5% F1 on LOCOMO.
+   - **Work [6]**: LLM continual learning/unlearning with LoRA freezing, sparse masking, orthogonal projection, and Drift-aware CLU with KL upper-bound guarantee.
+   - **Work [7]**: Multimodal knowledge extraction using cross-modal contrastive alignment, attention fusion, and GNN/KG, achieving 87.6% Recall@10 and 12,000 samples/sec throughput.
+
+3. **Foundational/Technical-Grounding Cluster (Works [8]-[10])**:
+   - **Work [8]**: Original architecture paper providing the technical foundation.
+   - **Work [9]**: Systematic survey on RAG architecture and technical taxonomy.
+   - **Work [10]**: Knowledge-graph representation-learning survey that grounds the technical design decisions.
+
+### Conclusion
+
+The survey covers ten works, which are divided into three clusters: organizational, AI-native, and foundational/technical-grounding. Each cluster focuses on different aspects of KM, from organizational practices and diagnostic analyses to deployable AI-native architectures and foundational technical surveys. This categorization helps in understanding the diverse approaches and contributions within the field of knowledge management.",3735e3ac-b33b-4730-b1c8-8a506a5b6b96;68441f99-b3ac-4201-896c-543c2d39216b;2b25cf82-7aa8-4fe7-9be9-3d655439f2b5;8de9fed7-6953-4827-9d61-821d9f989a6b;9ab40d61-d840-464a-8a87-019e3deabc8c,3735e3ac-b33b-4730-b1c8-8a506a5b6b96;68441f99-b3ac-4201-896c-543c2d39216b;2b25cf82-7aa8-4fe7-9be9-3d655439f2b5;8de9fed7-6953-4827-9d61-821d9f989a6b;9ab40d61-d840-464a-8a87-019e3deabc8c,4,4,0.0,0.4,5,pending_human_review,,,,,,"The survey covers ten works, which are divided into three clusters: organizational, AI-native, and foundational/technical-grounding. [S2]",3735e3ac-b33b-4730-b1c8-8a506a5b6b96;68441f99-b3ac-4201-896c-543c2d39216b;2b25cf82-7aa8-4fe7-9be9-3d655439f2b5;8de9fed7-6953-4827-9d61-821d9f989a6b;9ab40d61-d840-464a-8a87-019e3deabc8c;3fa6c05f-10f4-4769-87e3-284b80e19de8;f6bcd7d7-ac20-412c-834f-49b9458a001b;7e97ee80-9a41-4642-a5dc-952496a7f4ca,4,0.4
+Q015,multi_evidence,Which modalities and fusion techniques are described for Karvanga et al.'s framework?,"It fuses text, images, video, audio, and sensor data using modality-specific encoders, contrastive cross-modal alignment, attention-based fusion, and GNN-based knowledge-graph construction.","### Answer
+
+The document context does not provide specific details about the modalities and fusion techniques described for Karvanga et al.'s framework. Therefore, the information requested is not available in the provided document context.
+
+### Explanation
+
+To address the user's question, we need to identify the modalities and fusion techniques described in Karvanga et al.'s framework. However, the provided document context does not mention Karvanga et al. or their specific framework. The document primarily discusses various AI-native architectures, retrieval-augmented generation (RAG) techniques, and knowledge graph methods.
+
+### Relevant Concepts
+
+#### Multimodal Knowledge Extraction
+Multimodal knowledge extraction involves processing and integrating information from multiple data types or modalities, such as text, images, and audio. This is crucial for applications that require understanding and reasoning across different types of data.
+
+#### Fusion Techniques
+Fusion techniques combine information from different modalities to produce a more comprehensive and accurate representation. Common fusion techniques include:
+
+1. **Attention Fusion**: Uses attention mechanisms to weigh the importance of different modalities.
+2. **Concatenation Fusion**: Combines features from different modalities by concatenating them.
+3. **Late Fusion**: Integrates the results from modality-specific models at the decision-making stage.
+4. **Early Fusion**: Merges features from different modalities early in the processing pipeline.
+
+#### Knowledge Graphs (KG)
+Knowledge graphs are structured representations of knowledge, consisting of entities and their relationships. They are used for tasks such as entity alignment, relation extraction, and multi-hop reasoning.
+
+### Missing Information
+
+The document context does not provide specific details about Karvanga et al.'s framework, including the modalities and fusion techniques they employ. Therefore, it is not possible to answer the user's question based on the provided information.
+
+If you have additional documents or context that might contain the required information, please provide them, and I will be happy to assist further.","The excerpts do not provide specific details about the modalities and fusion techniques described for Karvanga et al.'s framework. [S1], [S2], [S3], [S4], [S5]","### Answer
+
+The document context does not provide specific information about the modalities and fusion techniques described in Karvanga et al.'s framework. Therefore, I cannot provide a detailed explanation of the modalities and fusion techniques for Karvanga et al.'s framework based on the provided document context.
+
+### Explanation
+
+To provide a comprehensive answer, I would need information about the specific modalities (such as text, image, audio, video, etc.) and fusion techniques (such as attention fusion, GNN/KG fusion, etc.) described in Karvanga et al.'s framework. However, the provided document context does not contain sufficient details about Karvanga et al.'s framework.
+
+### Relevant Concepts
+
+#### Multimodal Knowledge Extraction
+
+Multimodal knowledge extraction involves processing and integrating information from multiple data types or modalities. This can include text, images, audio, video, and other forms of data. The goal is to create a comprehensive understanding by combining insights from different modalities.
+
+#### Fusion Techniques
+
+Fusion techniques are methods used to combine information from different modalities to produce a more coherent and informative representation. Common fusion techniques include:
+
+1. **Attention Fusion**: This technique uses attention mechanisms to weigh the importance of different modalities, allowing the model to focus on the most relevant information from each modality.
+   
+2. **Graph Neural Network (GNN) / Knowledge Graph (KG) Fusion**: This technique leverages graph-based representations to integrate knowledge from different modalities, enabling more effective reasoning and inference.
+
+#### Example from the Document Context
+
+The document context mentions a cross-modal contrastive alignment technique combined with attention fusion and GNN/KG fusion, achieving an 87.6% Recall@10. This example illustrates how different modalities can be effectively integrated using fusion techniques to improve performance.
+
+### Missing Information
+
+The document context does not provide specific details about Karvanga et al.'s framework, including the modalities and fusion techniques it employs. Therefore, I cannot provide a detailed explanation of these aspects for Karvanga et al.'s framework.
+
+If you have additional documents or context that might contain the required information, please provide them, and I will be happy to update my response accordingly.",02d53b8e-afe6-4541-bf6a-859ab335ae8c;8233206f-8223-4a8f-9be1-d9457b0b1b92;c64be3ca-91f4-4700-a84c-05a3cc9a6573;3735e3ac-b33b-4730-b1c8-8a506a5b6b96;1f6aff8c-96e6-45ff-af6b-80e6b2eb48ae,02d53b8e-afe6-4541-bf6a-859ab335ae8c;8233206f-8223-4a8f-9be1-d9457b0b1b92;c64be3ca-91f4-4700-a84c-05a3cc9a6573;3735e3ac-b33b-4730-b1c8-8a506a5b6b96;1f6aff8c-96e6-45ff-af6b-80e6b2eb48ae,0,0,,,0,pending_human_review,,,,,,"The excerpts do not provide specific information about Karvanga et al.'s framework, including the modalities and fusion techniques it describes. [S1], [S2], [S3], [S4], [S5], [S6], [S7], [S8]",02d53b8e-afe6-4541-bf6a-859ab335ae8c;8233206f-8223-4a8f-9be1-d9457b0b1b92;c64be3ca-91f4-4700-a84c-05a3cc9a6573;3735e3ac-b33b-4730-b1c8-8a506a5b6b96;1f6aff8c-96e6-45ff-af6b-80e6b2eb48ae;def1026b-548a-487c-99e0-a74f3c5401df;d355843a-396a-4a2e-b87c-e7c9325ddf42;5b309f76-9dc5-413b-8582-cd426ddb1c30,0,
+Q028,multi_evidence,Which application areas does the report propose for the Expert Copilot?,"It lists industrial troubleshooting and maintenance, regulatory/compliance support during audits and inspections, onboarding and training, enterprise knowledge retention, multimodal industrial monitoring, and cross-plant or cross-vendor documentation consolidation.","### Application Areas for the Expert Copilot
+
+The document does not explicitly list specific application areas for the Expert Copilot. However, it does provide context and implications that can be inferred about potential application areas.
+
+### Explanation
+
+#### Expert Copilot Architecture
+
+The Expert Copilot is proposed as a Modular RAG system, combining a Search-like dual-index retrieval module, a learned Routing module, and a post-retrieval re-ranking module. This architecture is designed to enhance the retrieval and answer generation capabilities of AI systems.
+
+1. **Document Ingestion and Chunking**
+   - Technical documents are ingested and chunked into smaller units (favoring chunk- or proposition-level units over whole-document units for precision).
+
+2. **Dual Knowledge Stores**
+   - **Vector Store**: Dense embeddings are created for the vector store using a sentence-transformer encoder in the DPR bi-encoder tradition.
+   - **Graph Store**: Entity/relation extraction is performed for the knowledge-graph store, informed by graph-memory and GNN-based knowledge-graph formulations.
+
+3. **Adaptive Router**
+   - An adaptive router coordinates the dual vector/graph knowledge stores, feeding a RAG-based answer-generation pipeline.
+
+#### Potential Application Areas
+
+While the document does not explicitly list specific application areas, the following potential areas can be inferred based on the architecture and design principles:
+
+1. **Technical Documentation and Support**
+   - The system's ability to ingest, chunk, and retrieve technical documents suggests it could be highly effective in environments where technical documentation is prevalent, such as software development, engineering, and IT support.
+
+2. **Knowledge Management Systems**
+   - The dual vector/graph knowledge stores and adaptive routing mechanism indicate that the Expert Copilot could be valuable in knowledge management systems, where efficient retrieval and synthesis of information are critical.
+
+3. **Customer Support and Service**
+   - The system's design to handle noisy or contradictory retrieved evidence and its robustness to such data makes it suitable for customer support applications where accurate and reliable information retrieval is essential.
+
+4. **Research and Development**
+   - The ability to update the knowledge base over time using drift-aware, parameter-efficient update principles suggests that the Expert Copilot could be useful in R&D environments where knowledge evolves rapidly.
+
+5. **Educational Platforms**
+   - The system's potential to handle complex queries and generate precise answers could be beneficial in educational platforms, aiding in the retrieval of relevant information for students and educators.
+
+### Conclusion
+
+While the document does not explicitly list specific application areas for the Expert Copilot, its architecture and design principles suggest that it could be highly effective in technical documentation and support, knowledge management systems, customer support and service, research and development, and educational platforms. The modular and adaptive nature of the system makes it versatile and applicable to various domains where efficient and accurate information retrieval is crucial.",The excerpts do not provide specific application areas for the Expert Copilot. They discuss the architecture and potential evaluation metrics but do not detail specific application domains. [S1][S3][S5],"### Application Areas for the Expert Copilot
+
+The report proposes several application areas for the Expert Copilot, primarily within industrial knowledge intelligence. These include:
+
+1. **Technical Document Management**:
+   - **Document Ingestion and Chunking**: The Expert Copilot can ingest and chunk technical documents to improve precision in retrieval.
+   - **Dense Embedding and Indexing**: Utilizes dense embeddings for vector store indexing, enhancing the retrieval process.
+   - **Entity/Relation Extraction**: Extracts entities and relations for graph store indexing, supporting more complex queries.
+
+2. **Knowledge Management**:
+   - **Knowledge Base Updates**: Implements drift-aware, parameter-efficient update mechanisms to maintain knowledge freshness.
+   - **Knowledge-Graph Store**: Uses a knowledge-graph store to manage and retrieve information efficiently.
+
+3. **Collaborative Knowledge Management**:
+   - **Unified Collaborative Knowledge Management Model**: Integrates cognitive and interface design models to manage collaborative knowledge effectively.
+
+4. **Industrial Knowledge Intelligence**:
+   - **Industrial Documents Prioritization**: Prioritizes which classes of industrial documents should be digitized and ingested first, such as SOPs, incident reports, and strategic/planning documents.
+
+### Detailed Explanation
+
+#### 1. Technical Document Management
+
+**Document Ingestion and Chunking**:
+- **Process**: Documents are ingested and chunked into smaller units (e.g., propositions) to improve retrieval precision.
+- **Importance**: Chunking ensures that the retrieval system can pinpoint exact information within documents, rather than relying on whole-document units.
+
+**Dense Embedding and Indexing**:
+- **Process**: Documents are processed to create dense embeddings, which are then indexed into a vector store (e.g., ChromaDB).
+- **Importance**: Dense embeddings allow for efficient and precise retrieval of relevant document chunks based on semantic similarity.
+
+**Entity/Relation Extraction**:
+- **Process**: Entities and relations are extracted from documents and stored in a knowledge-graph store.
+- **Importance**: This allows for more complex querying and reasoning over the document corpus, supporting advanced knowledge management tasks.
+
+#### 2. Knowledge Management
+
+**Knowledge Base Updates**:
+- **Process**: Knowledge base updates are managed using drift-aware, parameter-efficient update mechanisms to avoid corrupting retained knowledge.
+- **Importance**: This ensures that the knowledge base remains accurate and up-to-date as new information is added.
+
+**Knowledge-Graph Store**:
+- **Process**: A knowledge-graph store is used to manage and retrieve information.
+- **Importance**: This provides a structured way to represent and query knowledge, supporting advanced knowledge management tasks.
+
+#### 3. Collaborative Knowledge Management
+
+**Unified Collaborative Knowledge Management Model**:
+- **Process**: The model integrates cognitive and interface design models to manage collaborative knowledge.
+- **Importance**: This dual-layer approach ensures that both the cognitive processes and interface concerns are addressed, leading to more effective knowledge management.
+
+#### 4. Industrial Knowledge Intelligence
+
+**Industrial Documents Prioritization**:
+- **Process**: A remediation strategy is proposed to prioritize which industrial documents should be digitized and ingested first.
+- **Importance**: This ensures that the most critical documents are managed and made accessible first, improving overall knowledge intelligence.
+
+### Conclusion
+
+The Expert Copilot is proposed for a range of application areas within industrial knowledge intelligence, focusing on technical document management, knowledge management, collaborative knowledge management, and industrial knowledge intelligence. Each of these areas leverages advanced AI-native architectures and techniques to enhance the efficiency and effectiveness of knowledge management in industrial settings.",549c8510-50a8-4cc0-996d-9de50289a64a;96678d5c-6f6d-4a9d-adf3-1e5ef3681ffe;b395c0b1-bc18-4588-838c-d06fc2ab5d76;d355843a-396a-4a2e-b87c-e7c9325ddf42;ab665285-5e5c-45ca-98c7-e7a823d010bf,549c8510-50a8-4cc0-996d-9de50289a64a;96678d5c-6f6d-4a9d-adf3-1e5ef3681ffe;b395c0b1-bc18-4588-838c-d06fc2ab5d76;d355843a-396a-4a2e-b87c-e7c9325ddf42;ab665285-5e5c-45ca-98c7-e7a823d010bf,2,0,0.0,0.0,1,pending_human_review,,,,,,"The report does not explicitly propose specific application areas for the Expert Copilot. [S1], [S2], [S3], [S4], [S5], [S6], [S7], [S8]",549c8510-50a8-4cc0-996d-9de50289a64a;96678d5c-6f6d-4a9d-adf3-1e5ef3681ffe;b395c0b1-bc18-4588-838c-d06fc2ab5d76;d355843a-396a-4a2e-b87c-e7c9325ddf42;ab665285-5e5c-45ca-98c7-e7a823d010bf;3735e3ac-b33b-4730-b1c8-8a506a5b6b96;347adcc6-123e-4a06-8a51-6c05f5c248e8;9c175bbf-7f20-4278-9def-b3f1133d0e5f,0,0.0
+Q030,cross_document_unavailable,"Using the original MemWeave and multimodal-AI papers, reconcile their full evaluation protocols and explain whether their reported performance is directly comparable.","This cannot be established from the accessible knowledge base: only a secondary survey is available, not the two original papers or their full evaluation protocols. The survey reports different metrics and benchmarks, but those summaries are insufficient to verify comparability from the primary sources.","### Direct Answer
+
+The evaluation protocols of the original MemWeave and multimodal-AI papers are not directly comparable due to differences in the datasets, metrics, and specific tasks they focus on. MemWeave is evaluated on the LOCOMO dataset for question answering (QA) tasks, while the multimodal-AI framework is evaluated on the MS-COCO dataset for cross-modal alignment tasks.
+
+### Explanation
+
+To reconcile the full evaluation protocols and determine whether the reported performance is directly comparable, we need to examine the specific details of each evaluation.
+
+#### MemWeave Evaluation
+
+1. **Dataset**:
+   - **LOCOMO**: This dataset is used for open-domain question answering tasks.
+   
+2. **Metrics**:
+   - **QA F1 Score**: MemWeave achieves a 73.5% QA F1 score on the LOCOMO dataset.
+
+3. **Tasks**:
+   - **Question Answering**: The primary task is to answer questions based on the ingested documents.
+
+#### Multimodal-AI Evaluation
+
+1. **Dataset**:
+   - **MS-COCO**: This dataset is used for image-caption alignment and cross-modal retrieval tasks.
+   
+2. **Metrics**:
+   - **Recall@10**: The framework achieves 87.6% Recall@10 on the MS-COCO dataset for cross-modal alignment.
+
+3. **Tasks**:
+   - **Cross-Modal Alignment**: The primary task is to align and fuse data from multiple modalities (text, image, video, audio, and sensor data).
+
+### Comparison
+
+- **Datasets**:
+  - **LOCOMO** (MemWeave) vs. **MS-COCO** (Multimodal-AI): The datasets are fundamentally different. LOCOMO is designed for text-based QA, while MS-COCO is for image-caption alignment and cross-modal retrieval.
+
+- **Metrics**:
+  - **QA F1 Score** (MemWeave) vs. **Recall@10** (Multimodal-AI): These metrics are not directly comparable because they measure different aspects of performance. QA F1 Score evaluates the accuracy of answers in a question-answering context, while Recall@10 measures the ability to retrieve relevant items from a list.
+
+- **Tasks**:
+  - **Question Answering** (MemWeave) vs. **Cross-Modal Alignment** (Multimodal-AI): The tasks are different. MemWeave focuses on generating answers to questions, while the multimodal-AI framework focuses on aligning and fusing data from multiple modalities.
+
+### Conclusion
+
+The reported performance of MemWeave and the multimodal-AI framework is not directly comparable due to the differences in datasets, metrics, and tasks. Each system is evaluated in a context that is specific to its designed purpose, making direct comparison challenging.",The evaluation protocols and reported performance of MemWeave and the multimodal-AI framework are not directly comparable due to differences in the benchmarks and metrics used. [S4] [S5],"**Direct Answer:**
+
+The evaluation protocols of the original MemWeave and multimodal-AI papers are not directly comparable due to differences in datasets, metrics, and evaluation contexts.
+
+**Detailed Explanation:**
+
+To reconcile the full evaluation protocols of the original MemWeave and multimodal-AI papers and determine whether their reported performance is directly comparable, we need to examine the datasets, metrics, and evaluation contexts used in each study.
+
+### MemWeave Evaluation Protocol
+
+1. **Dataset:**
+   - **LOCOMO:** MemWeave was evaluated on the LOCOMO dataset, which is a question-answering dataset.
+
+2. **Metrics:**
+   - **QA F1 Score:** MemWeave achieved a 73.5% QA F1 score on LOCOMO, which is within 0.4 points of a full-context upper bound.
+   - **Latency Reduction:** MemWeave reduced latency by 95.7%.
+   - **Token Cost Reduction:** MemWeave reduced token cost by over 90%.
+
+3. **Evaluation Context:**
+   - MemWeave was evaluated in a question-answering scenario, focusing on the efficiency and effectiveness of its memory router.
+
+### Multimodal-AI Evaluation Protocol
+
+1. **Dataset:**
+   - **MS-COCO:** The multimodal-AI framework was evaluated on the MS-COCO dataset, which is a cross-modal alignment dataset.
+
+2. **Metrics:**
+   - **Recall@10:** The framework achieved 87.6% Recall@10 on MS-COCO cross-modal alignment.
+   - **Throughput:** The framework achieved throughput up to 12,000 samples/sec under distributed training.
+
+3. **Evaluation Context:**
+   - The multimodal-AI framework was evaluated in a cross-modal alignment scenario, focusing on the ability to fuse text, image, video, audio, and sensor data.
+
+### Comparison of Evaluation Protocols
+
+- **Datasets:**
+  - MemWeave was evaluated on the LOCOMO dataset, which is specific to question-answering tasks.
+  - The multimodal-AI framework was evaluated on the MS-COCO dataset, which is specific to cross-modal alignment tasks.
+
+- **Metrics:**
+  - MemWeave used QA F1 score, latency reduction, and token cost reduction as metrics.
+  - The multimodal-AI framework used Recall@10 and throughput as metrics.
+
+- **Evaluation Contexts:**
+  - MemWeave was evaluated in a question-answering context.
+  - The multimodal-AI framework was evaluated in a cross-modal alignment context.
+
+### Conclusion
+
+The reported performance of MemWeave and the multimodal-AI framework is not directly comparable due to the differences in datasets, metrics, and evaluation contexts. MemWeave's performance is measured in the context of question-answering tasks, while the multimodal-AI framework's performance is measured in the context of cross-modal alignment tasks. Additionally, the specific metrics used in each evaluation (QA F1 score vs. Recall@10) are tailored to the respective tasks, making direct comparison challenging.
+
+### Summary
+
+- **Datasets:** LOCOMO (MemWeave) vs. MS-COCO (multimodal-AI)
+- **Metrics:** QA F1 score, latency, token cost (MemWeave) vs. Recall@10, throughput (multimodal-AI)
+- **Evaluation Contexts:** Question-answering (MemWeave) vs. Cross-modal alignment (multimodal-AI)
+
+Given these differences, the performance metrics and contexts are not directly comparable.",8233206f-8223-4a8f-9be1-d9457b0b1b92;02d53b8e-afe6-4541-bf6a-859ab335ae8c;efa1ae4b-0642-4efc-95cd-3cb8b09a105c;2be9595b-e114-4cad-adc9-32978d5d081d;347adcc6-123e-4a06-8a51-6c05f5c248e8,8233206f-8223-4a8f-9be1-d9457b0b1b92;02d53b8e-afe6-4541-bf6a-859ab335ae8c;efa1ae4b-0642-4efc-95cd-3cb8b09a105c;2be9595b-e114-4cad-adc9-32978d5d081d;347adcc6-123e-4a06-8a51-6c05f5c248e8,0,1,0.0,0.0,5,pending_human_review,,,,,,"The original MemWeave paper reports a 73.5% QA F1 score on the LOCOMO dataset [S4], while the multimodal-AI paper reports an 87.6% Recall@10 on the MS-COCO dataset [S4]. These are different datasets and metrics, so their reported performance is not directly comparable [S2].",8233206f-8223-4a8f-9be1-d9457b0b1b92;02d53b8e-afe6-4541-bf6a-859ab335ae8c;efa1ae4b-0642-4efc-95cd-3cb8b09a105c;2be9595b-e114-4cad-adc9-32978d5d081d;347adcc6-123e-4a06-8a51-6c05f5c248e8;56a52150-9ae3-40d8-9d03-ec7783e4bfce;2d01c21b-f0c9-4648-88a2-05e13d67337e;429801aa-a363-49f2-ae92-66c0cc6a5b2b,1,0.6666666666666666
+Q032,unanswerable,What rated voltage and rated speed does the report give for the DC motor used in the project?,"The accessible survey does not provide DC-motor nameplate specifications, so rated voltage and speed cannot be determined from the available documents.","### Direct Answer
+
+The provided document context does not contain information regarding the rated voltage and rated speed of the DC motor used in the project.
+
+### Explanation
+
+The document context provided is a literature survey report on AI for Industrial Knowledge Intelligence, focusing on knowledge management from organizational frameworks to unified AI architectures. The report discusses various AI-native knowledge management architectures, retrieval mechanisms, and evaluation frameworks but does not delve into specific technical details of hardware components like DC motors.
+
+### Relevant Concepts
+
+#### DC Motor Basics
+
+- **Rated Voltage**: The voltage at which a motor is designed to operate. Exceeding this can damage the motor, while operating below this can reduce performance.
+- **Rated Speed**: The speed at which a motor operates when supplied with its rated voltage. It is typically measured in revolutions per minute (RPM).
+
+#### Knowledge Management Systems
+
+- **Vector Embeddings**: Numerical representations of text that capture semantic meaning, used for similarity searches.
+- **Knowledge Graph**: A structured representation of knowledge, often used to model relationships between entities.
+
+### Missing Information
+
+The document does not provide any details about the hardware components used in the project, including the specifications of the DC motor. Therefore, the rated voltage and rated speed of the DC motor cannot be determined from the provided context.
+
+### Conclusion
+
+The document context provided does not contain sufficient information to answer the question about the rated voltage and rated speed of the DC motor used in the project. For such specific technical details, one would need to refer to the project's technical documentation or hardware specifications.",The provided excerpts do not contain information about the rated voltage and rated speed of the DC motor used in the project. [S1][S2][S3][S4][S5],"**Answer:**
+
+The provided document context does not contain sufficient information to answer the question about the rated voltage and rated speed of the DC motor used in the project.
+
+**Explanation:**
+
+To address the user's question, we need to identify specific details about the DC motor, such as its rated voltage and rated speed. However, the document context provided does not mention any details about a DC motor, its rated voltage, or its rated speed. 
+
+Here is a breakdown of the relevant sections and their content:
+
+- **Section II:** Reviews organizational KM theory, AI-native KM architectures, and foundational RAG architecture.
+- **Section III:** Presents a comparative analysis of surveyed works.
+- **Section IV:** Describes the proposed system architecture.
+- **Section V:** Discusses the advantages and disadvantages of the proposed system.
+- **Section VI:** Covers applications of the proposed system.
+- **Section VII:** Identifies research gaps.
+- **Section VIII:** Concludes the report.
+
+None of these sections provide information about a DC motor, its rated voltage, or its rated speed. Therefore, based on the provided document context, it is not possible to answer the user's question.
+
+If more specific details about the DC motor were provided in the document, we could discuss:
+
+- **Rated Voltage:** The voltage at which the motor is designed to operate efficiently.
+- **Rated Speed:** The speed at which the motor operates under normal conditions when supplied with its rated voltage.
+
+Since these details are not available in the provided context, we must conclude that the necessary information is missing.",3735e3ac-b33b-4730-b1c8-8a506a5b6b96;9ab40d61-d840-464a-8a87-019e3deabc8c;2b25cf82-7aa8-4fe7-9be9-3d655439f2b5;fd020d72-35d9-4f4f-88da-cb176cd79dd7;3fa6c05f-10f4-4769-87e3-284b80e19de8,3735e3ac-b33b-4730-b1c8-8a506a5b6b96;9ab40d61-d840-464a-8a87-019e3deabc8c;2b25cf82-7aa8-4fe7-9be9-3d655439f2b5;fd020d72-35d9-4f4f-88da-cb176cd79dd7;3fa6c05f-10f4-4769-87e3-284b80e19de8,5,5,,0.0,5,pending_human_review,,,,,,The report does not provide information on the rated voltage and rated speed of the DC motor used in the project. [S1][S2][S3][S4][S5][S6][S7][S8],3735e3ac-b33b-4730-b1c8-8a506a5b6b96;9ab40d61-d840-464a-8a87-019e3deabc8c;2b25cf82-7aa8-4fe7-9be9-3d655439f2b5;fd020d72-35d9-4f4f-88da-cb176cd79dd7;3fa6c05f-10f4-4769-87e3-284b80e19de8;2d01c21b-f0c9-4648-88a2-05e13d67337e;02d53b8e-afe6-4541-bf6a-859ab335ae8c;68441f99-b3ac-4201-896c-543c2d39216b,5,0.0
+Q033,ambiguous,Which result was better?,"The report's results cannot be ranked directly: MemWeave's 73.5% is QA F1 on LOCOMO, while the multimodal framework's 87.6% is Recall@10 on MS-COCO. These are different metrics and benchmarks, so the question needs a specified work or evaluation criterion.","**Direct Answer:**
+
+The result from the RAG (Retrieve-then-Generate) model was better in terms of factuality compared to the parametric-only BART baseline.
+
+**Explanation:**
+
+### Factuality Comparison
+
+The document context indicates that the RAG model was preferred on factuality in 42.7% of pairwise comparisons, while the parametric-only BART baseline was preferred in only 7.1% of comparisons. This suggests that the RAG model provided more factual, specific, and diverse answers compared to BART.
+
+### Relevant Concepts
+
+#### Retrieve-then-Generate Model (RAG)
+
+- **Concept:** The RAG model combines semantic (vector) and structured (graph) retrieval to handle both open-ended and relational/multi-hop queries.
+- **How it Works:** The model first retrieves relevant documents or passages using a dense retriever and then generates an answer based on the retrieved content, often with citation-backed evidence.
+- **Importance:** This approach reduces the risk of hallucinations and improves the factuality of the generated responses.
+
+#### Parametric-only BART Baseline
+
+- **Concept:** BART (Bidirectional and Auto-Regressive Transformers) is a language model that relies solely on its parametric memory for generating responses.
+- **How it Works:** BART generates text based on the knowledge encoded in its parameters, without external retrieval of information.
+- **Importance:** While effective for some tasks, it can suffer from hallucinations and lacks the ability to ground its responses in external, up-to-date information.
+
+### Comparison
+
+- **Factuality:** The RAG model was preferred in 42.7% of comparisons, indicating it provided more factual answers.
+- **Hallucination Risk:** The RAG model's use of citation-backed generation reduces the risk of hallucinations compared to the parametric-only BART baseline.
+
+### Examples
+
+- **RAG Model:** When asked a question about a recent event, the RAG model could retrieve the most recent information from its non-parametric index and generate an accurate response without retraining.
+- **BART Model:** The BART model might generate a response based on its pre-trained knowledge, which might be outdated or less accurate if the event occurred after its last update.
+
+### Conclusion
+
+The RAG model demonstrated superior factuality and reduced hallucination risk compared to the parametric-only BART baseline, making it a better choice for tasks requiring accurate and up-to-date information.",RAG was preferred on factuality in 42.7% of pairwise comparisons versus 7.1% for BART. [S5],"### Direct Answer
+
+RAG (Retrieval-Augmented Generation) was preferred over BART (Bidirectional and Auto-Regressive Transformers) in terms of factuality, being preferred in 42.7% of pairwise comparisons versus 7.1% for BART.
+
+### Detailed Explanation
+
+#### Relevant Concepts
+
+**Retrieval-Augmented Generation (RAG)**
+
+- **Concept**: RAG is a general-purpose fine-tuning recipe that combines a pre-trained parametric memory (a BART-large sequence-to-sequence generator) with a non-parametric memory (a dense vector index of Wikipedia accessed via a Dense Passage Retriever, DPR).
+- **How it Works**: RAG uses a DPR to retrieve relevant passages from a dense vector index, which are then used by the BART generator to produce an answer. This approach allows the model to synthesize answers by combining evidence from multiple retrieved documents.
+- **Importance**: RAG reduces the risk of hallucination by grounding the generation process in external, citation-backed evidence, thereby improving the factuality of the generated responses.
+
+**BART**
+
+- **Concept**: BART is a sequence-to-sequence model that is pre-trained on a large corpus of text and fine-tuned on specific tasks. It relies solely on its parametric memory for generating responses.
+- **How it Works**: BART generates text based on the input prompt using its internal parameters without external retrieval of information.
+- **Importance**: While BART is powerful for many tasks, it can generate responses that are not grounded in factual evidence, leading to potential inaccuracies and hallucinations.
+
+#### Comparison
+
+- **Factuality**: According to the document, RAG was judged to be more factual, specific, and diverse than BART in pairwise comparisons. Specifically, RAG was preferred in 42.7% of comparisons, whereas BART was preferred in only 7.1% of comparisons.
+- **Hot-Swappable Memory**: RAG's use of non-parametric memory allows it to update its knowledge base without retraining by simply replacing the index. This was demonstrated in an experiment where updating the Wikipedia dump from 2016 to 2018 improved the model's answers about changed world facts.
+
+#### Conclusion
+
+RAG outperforms BART in terms of factuality, as evidenced by the higher preference rate in pairwise comparisons. The ability to ground generation in external, citation-backed evidence and the flexibility to update knowledge without retraining are key advantages of RAG over BART.",fd020d72-35d9-4f4f-88da-cb176cd79dd7;02d53b8e-afe6-4541-bf6a-859ab335ae8c;9f4bcaa0-7076-4116-b6d1-6c9b0b2ff1ba;3735e3ac-b33b-4730-b1c8-8a506a5b6b96;2d01c21b-f0c9-4648-88a2-05e13d67337e,fd020d72-35d9-4f4f-88da-cb176cd79dd7;02d53b8e-afe6-4541-bf6a-859ab335ae8c;9f4bcaa0-7076-4116-b6d1-6c9b0b2ff1ba;3735e3ac-b33b-4730-b1c8-8a506a5b6b96;2d01c21b-f0c9-4648-88a2-05e13d67337e,1,1,1.0,1.0,0,pending_human_review,,,,,,RAG was preferred on factuality in 42.7% of pairwise comparisons versus 7.1% for BART. [S5],fd020d72-35d9-4f4f-88da-cb176cd79dd7;02d53b8e-afe6-4541-bf6a-859ab335ae8c;9f4bcaa0-7076-4116-b6d1-6c9b0b2ff1ba;3735e3ac-b33b-4730-b1c8-8a506a5b6b96;2d01c21b-f0c9-4648-88a2-05e13d67337e;68441f99-b3ac-4201-896c-543c2d39216b;8233206f-8223-4a8f-9be1-d9457b0b1b92;4dcecc25-f1a9-4f92-8a76-25337a39b174,0,1.0

@@ -1,0 +1,80 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Install frontend dependencies",
+			"type": "shell",
+			"command": "npm ci",
+			"options": {
+				"cwd": "${workspaceFolder}\\frontend"
+			},
+			"inAgents": true,
+			"runOptions": {
+				"runOn": "worktreeCreated"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Start backend",
+			"type": "shell",
+			"command": "docker compose up -d admin",
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"inAgents": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start frontend",
+			"type": "shell",
+			"command": "npm run start",
+			"options": {
+				"cwd": "${workspaceFolder}\\frontend"
+			},
+			"inAgents": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run RAG Evaluation",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"& { Set-Location 'C:\\Users\\lalit\\Documents\\Junk\\prtotype-cloude'; $runDir = Join-Path 'C:\\Users\\lalit\\Documents\\Junk\\prtotype-cloude\\evaluation' ('run-live-' + (Get-Date -Format 'yyyyMMdd-HHmmss')); New-Item -ItemType Directory -Path $runDir -Force | Out-Null; docker compose up -d mongodb admin; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; docker compose cp evaluation/run_evaluation.py admin:/tmp/run_evaluation.py; docker compose cp evaluation/test_dataset.csv admin:/tmp/test_dataset.csv; docker compose exec -T -w /app admin env PYTHONPATH=/app python /tmp/run_evaluation.py --dataset /tmp/test_dataset.csv --document-id d17299b0-44a2-432f-85cb-806d0c2bdb96 --top-k 8 --output-dir /tmp/rag-evaluation-current; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; docker compose cp admin:/tmp/rag-evaluation-current/result_recording.csv (Join-Path $runDir 'evaluation_results.csv'); docker compose cp admin:/tmp/rag-evaluation-current/detailed_results.json (Join-Path $runDir 'detailed_results.json'); docker compose cp admin:/tmp/rag-evaluation-current/evaluation_summary.md (Join-Path $runDir 'evaluation_summary.md'); & '.\\admin\\.venv\\Scripts\\python.exe' evaluation/report_generator.py --details (Join-Path $runDir 'detailed_results.json') --output-dir $runDir; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Write-Output ('Evaluation output: ' + $runDir) }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run RAG Evaluation Live",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}\\evaluation\\run_live_evaluation.ps1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Execute RAG Live Script",
+			"type": "shell",
+			"command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\lalit\\Documents\\Junk\\prtotype-cloude\\evaluation\\run_live_evaluation.ps1",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Retry RAG Live Script",
+			"type": "shell",
+			"command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\lalit\\Documents\\Junk\\prtotype-cloude\\evaluation\\run_live_evaluation.ps1",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

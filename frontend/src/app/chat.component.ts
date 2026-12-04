@@ -20,6 +20,8 @@ interface ChatSession {
   messages: ChatMessage[];
   createdAt: Date;
   updatedAt: Date;
+  loaded: boolean;
+  loading: boolean;
 }
 
 @Component({
@@ -39,13 +41,20 @@ export class ChatComponent implements OnInit {
   authError = '';
   documents: Document[] = [];
   selectedDocuments: string[] = [];
+  useUploadedDocuments = false;
   sessions: ChatSession[] = [];
   activeSessionId: string | null = null;
   currentQuestion = '';
   loadingDocuments = false;
+  uploadingDocument = false;
+  loadingConversations = false;
   sendingMessage = false;
+  creatingSession = false;
   documentsError = '';
+  documentUploadError = '';
+  documentUploadSuccess = '';
   chatError = '';
+  historyError = '';
   deletingSessionId: string | null = null;
   private readonly destroyRef = inject(DestroyRef);
 
@@ -73,6 +82,7 @@ export class ChatComponent implements OnInit {
         this.authLoading = false;
         this.sessions = [];
         this.activeSessionId = null;
+        localStorage.removeItem('active-chat-session');
         this.authError = 'Your session expired. Sign in again to continue.';
       });
 
@@ -149,6 +159,7 @@ export class ChatComponent implements OnInit {
       next: (documents) => {
         this.documents = documents;
         this.selectedDocuments = documents.map((document) => document.document_id);
+        this.useUploadedDocuments = documents.length > 0;
         this.documentsError = this.documentService.errorMessage;
       },
       error: () => {
@@ -160,20 +171,90 @@ export class ChatComponent implements OnInit {
     });
   }
 
+  onDocumentSelectionChange(documentId: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    if (checked) {
+      if (!this.selectedDocuments.includes(documentId)) {
+        this.selectedDocuments = [...this.selectedDocuments, documentId];
+      }
+      return;
+    }
+    this.selectedDocuments = this.selectedDocuments.filter((id) => id !== documentId);
+  }
+
+  uploadDocument(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    this.documentUploadError = '';
+    this.documentUploadSuccess = '';
+    if (!file) {
+      return;
+    }
+    const extension = file.name.toLowerCase().split('.').pop();
+    const validPdf = extension === 'pdf' && file.type === 'application/pdf';
+    const validCsv = extension === 'csv' && [
+      'text/csv',
+      'application/csv',
+      'application/vnd.ms-excel',
+      'text/plain',
+      'application/octet-stream',
+      ''
+    ].includes(file.type);
+    if (!validPdf && !validCsv) {
+      this.documentUploadError = 'Choose a PDF or CSV file to upload.';
+      return;
+    }
+
+    this.uploadingDocument = true;
+    this.apiService.uploadDocument(file).subscribe({
+      next: (response) => {
+        this.documentUploadSuccess = `${response.data.filename} uploaded successfully.`;
+        this.loadDocuments();
+      },
+      error: (error: { status?: number }) => {
+        this.documentUploadError = error.status === 413
+          ? 'This file exceeds the maximum allowed upload size.'
+          : error.status === 400
+            ? 'The file could not be accepted. Choose a valid PDF or UTF-8 CSV.'
+            : error.status === 503
+              ? 'Document processing is temporarily unavailable.'
+              : 'Unable to upload this PDF. Please try again.';
+        this.uploadingDocument = false;
+      },
+      complete: () => {
+        this.uploadingDocument = false;
+      }
+    });
+  }
+
   loadConversations(): void {
+    this.loadingConversations = true;
+    this.historyError = '';
     this.apiService.getConversations().subscribe({
       next: (response) => {
+        this.loadingConversations = false;
         this.sessions = response.conversations.map((conversation) => ({
-          id: conversation.conversation_id,
-          conversationId: conversation.conversation_id,
+          id: conversation.session_id,
+          conversationId: conversation.session_id,
           title: conversation.title,
           messages: [],
           createdAt: new Date(conversation.created_at),
-          updatedAt: new Date(conversation.updated_at)
+          updatedAt: new Date(conversation.updated_at),
+          loaded: false,
+          loading: false
         }));
+        const savedSessionId = localStorage.getItem('active-chat-session');
+        if (savedSessionId && this.sessions.some((session) => session.id === savedSessionId)) {
+          this.selectSession(savedSessionId);
+        } else {
+          localStorage.removeItem('active-chat-session');
+          this.activeSessionId = null;
+        }
       },
       error: (error) => {
-        this.chatError = error.status === 401
+        this.loadingConversations = false;
+        this.historyError = error.status === 401
           ? 'Sign in is required to access private chat history.'
           : error.status === 503
             ? 'Private access is not configured. Contact your administrator.'
@@ -182,32 +263,56 @@ export class ChatComponent implements OnInit {
     });
   }
 
-  createSession(title: string): ChatSession {
-    const session: ChatSession = {
-      id: crypto.randomUUID(),
-      conversationId: null,
-      title,
-      messages: [],
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-
-    this.sessions = [session, ...this.sessions];
-    this.activeSessionId = session.id;
-    return session;
+  private createSession(afterCreated?: () => void): void {
+    if (this.creatingSession) {
+      return;
+    }
+    this.creatingSession = true;
+    this.chatError = '';
+    this.apiService.createConversation().subscribe({
+      next: (response) => {
+        const session: ChatSession = {
+          id: response.session_id,
+          conversationId: response.session_id,
+          title: response.title,
+          messages: [],
+          createdAt: new Date(response.created_at),
+          updatedAt: new Date(response.updated_at),
+          loaded: true,
+          loading: false
+        };
+        this.sessions = [session, ...this.sessions.filter((item) => item.id !== session.id)];
+        this.activeSessionId = session.id;
+        localStorage.setItem('active-chat-session', session.id);
+        this.creatingSession = false;
+        afterCreated?.();
+      },
+      error: () => {
+        this.creatingSession = false;
+        this.chatError = 'Unable to create a new conversation. Please try again.';
+      }
+    });
   }
 
   selectSession(sessionId: string): void {
     this.activeSessionId = sessionId;
+    localStorage.setItem('active-chat-session', sessionId);
     this.chatError = '';
     const session = this.activeSession;
-    if (!session?.conversationId || session.messages.length > 0) {
+    if (!session?.conversationId || session.loaded || session.loading) {
       return;
     }
+    session.loading = true;
     this.apiService.getConversation(session.conversationId).subscribe({
-      next: (conversation) => this.applyConversation(session, conversation),
+      next: (conversation) => {
+        session.loading = false;
+        this.applyConversation(session, conversation);
+      },
       error: () => {
-        this.chatError = 'Unable to load this private conversation.';
+        session.loading = false;
+        if (this.activeSessionId === sessionId) {
+          this.chatError = 'Unable to load this private conversation.';
+        }
       }
     });
   }
@@ -218,6 +323,7 @@ export class ChatComponent implements OnInit {
       ...message,
       timestamp: message.timestamp ? new Date(message.timestamp) : undefined
     }));
+    session.loaded = true;
   }
 
   deleteSession(event: Event, session: ChatSession): void {
@@ -247,14 +353,17 @@ export class ChatComponent implements OnInit {
     this.sessions = this.sessions.filter((item) => item.id !== session.id);
     if (this.activeSessionId === session.id) {
       this.activeSessionId = null;
-      this.createSession('New chat');
+      localStorage.removeItem('active-chat-session');
+      if (this.sessions.length > 0) {
+        this.selectSession(this.sessions[0].id);
+      }
     }
   }
 
   newChat(): void {
-    this.createSession('New chat');
     this.currentQuestion = '';
     this.chatError = '';
+    this.createSession();
   }
 
   logout(): void {
@@ -271,18 +380,12 @@ export class ChatComponent implements OnInit {
     this.sessions = [];
     this.activeSessionId = null;
     this.documents = [];
-  }
-
-  private getSessionForQuestion(): ChatSession {
-    if (!this.activeSession) {
-      return this.createSession('New chat');
-    }
-    return this.activeSession;
+    localStorage.removeItem('active-chat-session');
   }
 
   private buildHistoryTitle(question: string): string {
     const trimmed = question.trim();
-    return trimmed.length > 40 ? `${trimmed.substring(0, 40)}...` : trimmed;
+    return trimmed.substring(0, 60);
   }
 
   private sortSessionsByUpdatedAt(): void {
@@ -302,13 +405,22 @@ export class ChatComponent implements OnInit {
     }
 
     const question = this.currentQuestion.trim();
-    const session = this.getSessionForQuestion();
-    const documentIds = this.selectedDocuments.length > 0
+    const documentIds = this.useUploadedDocuments
       ? [...this.selectedDocuments]
-      : this.documents.map((document) => document.document_id);
+      : [];
 
-    if (documentIds.length === 0) {
-      this.chatError = 'Unable to load documents.';
+    if (this.useUploadedDocuments && documentIds.length === 0) {
+      this.chatError =
+        'Select at least one document, or turn off document context to ask a general question.';
+      return;
+    }
+
+    if (!this.activeSession) {
+      this.createSession(() => this.submitQuestion());
+      return;
+    }
+    if (this.activeSession.loading) {
+      this.chatError = 'Wait for this conversation to finish loading.';
       return;
     }
 
@@ -318,17 +430,32 @@ export class ChatComponent implements OnInit {
       timestamp: new Date()
     };
 
+    const session = this.activeSession;
+    if (!session) {
+      return;
+    }
+    const previousUpdatedAt = session.updatedAt;
+    const wasNewSession = session.title.toLowerCase() === 'new chat';
     session.messages = [...session.messages, userMessage];
-    session.title = session.title === 'New chat' ? this.buildHistoryTitle(question) : session.title;
+    if (wasNewSession) {
+      session.title = this.buildHistoryTitle(question);
+    }
     session.updatedAt = new Date();
     this.sortSessionsByUpdatedAt();
     this.currentQuestion = '';
     this.chatError = '';
     this.sendingMessage = true;
 
-    this.chatService.sendMessage(question, documentIds, session.conversationId ?? undefined).subscribe({
+    this.chatService.sendMessage(
+      question,
+      documentIds,
+      session.conversationId ?? undefined,
+      this.useUploadedDocuments
+    ).subscribe({
       next: (response) => {
-        session.conversationId = response.conversation_id ?? session.conversationId;
+        session.conversationId = response.session_id
+          ?? response.conversation_id
+          ?? session.conversationId;
         const assistantMessage: ChatMessage = {
           role: 'assistant',
           content: response.answer ?? '',
@@ -342,6 +469,12 @@ export class ChatComponent implements OnInit {
         this.sendingMessage = false;
       },
       error: (error: unknown) => {
+        session.messages = session.messages.filter((message) => message !== userMessage);
+        session.updatedAt = previousUpdatedAt;
+        if (wasNewSession) {
+          session.title = 'New Chat';
+        }
+        this.currentQuestion = question;
         this.sendingMessage = false;
         this.chatError = error instanceof Error
           ? error.message

@@ -29,6 +29,20 @@ _RULES = (
         ),
     ),
     ("ssn", re.compile(r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)")),
+    (
+        "city",
+        re.compile(
+            r"(?i)(?P<prefix>\bcity(?:[_ -]?name)?\b[\"']?\s*[:=]\s*)"
+            r"(?P<value>\"[^\"\r\n]*\"|'[^'\r\n]*'|[^,;\r\n]+)"
+        ),
+    ),
+    (
+        "address",
+        re.compile(
+            r"(?i)(?P<prefix>\baddress\b[\"']?\s*[:=]\s*)"
+            r"(?P<value>\"[^\"\r\n]*\"|'[^'\r\n]*'|[^;\r\n]+)"
+        ),
+    ),
 )
 
 
@@ -66,6 +80,15 @@ def detect_sensitive_data(text):
     ]
 
 
+def _redact_field(match, label):
+    value = match.group("value")
+    if value[:1] in {"\"", "'"} and value[-1:] == value[:1]:
+        replacement = f"{value[:1]}[REDACTED_{label.upper()}]{value[:1]}"
+    else:
+        replacement = f"[REDACTED_{label.upper()}]{value[len(value.rstrip()):]}"
+    return f"{match.group('prefix')}{replacement}"
+
+
 def redact_sensitive_data(text):
     """Mask common sensitive values without changing ordinary question text."""
     if not isinstance(text, str):
@@ -89,6 +112,11 @@ def redact_sensitive_data(text):
             )
         elif label == "bearer_token":
             redacted = pattern.sub("Bearer [REDACTED_TOKEN]", redacted)
+        elif label in {"city", "address"}:
+            redacted = pattern.sub(
+                lambda match: _redact_field(match, label),
+                redacted,
+            )
         else:
             redacted = pattern.sub(f"[REDACTED_{label.upper()}]", redacted)
     return redacted

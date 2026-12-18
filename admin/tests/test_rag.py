@@ -5,6 +5,9 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 os.environ.setdefault("BUCKET_NAME", "synthetic-test-bucket")
+os.environ.setdefault("STORAGE_BACKEND", "s3")
+os.environ.setdefault("GRADE_BACKEND", "lexical")
+os.environ.setdefault("EMBEDDING_BACKEND", "local")
 
 from services import chat_service, retrieval_service
 

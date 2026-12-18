@@ -691,6 +691,7 @@ async def chat(data: ChatRequest, request: Request):
                 document_ids=document_ids,
                 top_k=8,
                 conversation_history=conversation_history,
+                thread_id=conversation_id,
             )
         else:
             result = generate_general_answer(

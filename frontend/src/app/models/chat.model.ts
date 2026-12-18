@@ -11,8 +11,19 @@ export interface ChatRequest {
 export interface ChatResponse {
   answer: string;
   sources: Source[];
+  citations?: Source[];
   session_id?: string;
   conversation_id?: string;
+  graph_trace?: {
+    nodes?: string[];
+    rewrite_count?: number;
+    retrieved_count?: number;
+    graded_count?: number;
+    relevant_count?: number;
+    standalone_query?: string;
+    grounding_ok?: boolean;
+    thread_id?: string;
+  };
 }
 
 export interface ChatMessage {

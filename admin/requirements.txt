@@ -9,7 +9,15 @@ langchain
 langchain-aws
 langchain-community
 langchain-text-splitters
+langgraph
+langgraph-checkpoint-sqlite
 
+faiss-cpu
+numpy
 pymongo
+mongomock
 PyJWT>=2.10,<3
 argon2-cffi>=23.1,<26
+pytest
+httpx
+reportlab

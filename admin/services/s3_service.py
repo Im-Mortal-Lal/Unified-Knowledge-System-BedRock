@@ -1,67 +1,79 @@
-import os
 import json
-import boto3
-from pathlib import PurePosixPath
+import os
+from pathlib import Path, PurePosixPath
 
 
-AWS_REGION = os.getenv(
-    "AWS_REGION",
-    "us-east-1"
-)
-
-BUCKET_NAME = os.getenv(
-    "BUCKET_NAME"
-)
-
+AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 S3_KMS_KEY_ID = os.getenv("S3_KMS_KEY_ID")
 
-if not BUCKET_NAME:
-    raise ValueError(
-        "BUCKET_NAME environment variable is not set"
-    )
+s3_client = None
 
 
-s3_client = boto3.client(
-    "s3",
-    region_name=AWS_REGION
-)
+def _bucket_name():
+    return os.getenv("BUCKET_NAME")
 
 
-# ============================================================
-# UPLOAD PDF
-# ============================================================
+def resolve_storage_backend() -> str:
+    configured = os.getenv("STORAGE_BACKEND", "").strip().lower()
+    if configured in {"local", "s3"}:
+        return configured
+    return "s3" if _bucket_name() else "local"
 
-def upload_pdf(
-    file_bytes,
-    document_id
-):
 
-    key = (
-        f"documents/"
-        f"{document_id}.pdf"
-    )
+def _local_root() -> Path:
+    return Path(os.getenv("LOCAL_STORAGE_DIR", "data/local_storage"))
 
-    s3_client.put_object(
-        Bucket=BUCKET_NAME,
+
+def _get_s3_client():
+    global s3_client
+    if s3_client is None:
+        import boto3
+
+        s3_client = boto3.client("s3", region_name=os.getenv("AWS_REGION", AWS_REGION))
+    return s3_client
+
+
+def _local_path(key: str) -> Path:
+    path = _local_root() / key
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _encryption_args():
+    kms_key = os.getenv("S3_KMS_KEY_ID", S3_KMS_KEY_ID)
+    if kms_key:
+        return {
+            "ServerSideEncryption": "aws:kms",
+            "SSEKMSKeyId": kms_key,
+        }
+    return {"ServerSideEncryption": "AES256"}
+
+
+def _put_bytes(key: str, body: bytes, content_type: str) -> None:
+    if resolve_storage_backend() == "local":
+        _local_path(key).write_bytes(body)
+        return
+    bucket = _bucket_name()
+    if not bucket:
+        raise ValueError("BUCKET_NAME environment variable is not set")
+    _get_s3_client().put_object(
+        Bucket=bucket,
         Key=key,
-        Body=file_bytes,
-        ContentType="application/pdf",
-        **_encryption_args()
+        Body=body,
+        ContentType=content_type,
+        **_encryption_args(),
     )
+
+
+def upload_pdf(file_bytes, document_id):
+    _put_bytes(f"documents/{document_id}.pdf", file_bytes, "application/pdf")
 
 
 def upload_original_document(file_bytes, document_id, filename, content_type):
     suffix = PurePosixPath(filename).suffix.lower()
     if suffix not in {".pdf", ".csv"}:
         raise ValueError("Unsupported document type")
-
-    s3_client.put_object(
-        Bucket=BUCKET_NAME,
-        Key=f"documents/{document_id}{suffix}",
-        Body=file_bytes,
-        ContentType=content_type,
-        **_encryption_args()
-    )
+    _put_bytes(f"documents/{document_id}{suffix}", file_bytes, content_type)
 
 
 def get_original_document(storage_key):
@@ -70,148 +82,77 @@ def get_original_document(storage_key):
     return get_object(storage_key)
 
 
-# ============================================================
-# UPLOAD EMBEDDING CHUNK
-# ============================================================
+def upload_chunk(document_id, chunk_id, chunk_data):
+    key = f"embeddings/{document_id}/{chunk_id}.json"
+    _put_bytes(key, json.dumps(chunk_data).encode("utf-8"), "application/json")
 
-def upload_chunk(
-    document_id,
-    chunk_id,
-    chunk_data
-):
-
-    key = (
-        f"embeddings/"
-        f"{document_id}/"
-        f"{chunk_id}.json"
-    )
-
-    s3_client.put_object(
-        Bucket=BUCKET_NAME,
-        Key=key,
-        Body=json.dumps(chunk_data),
-        ContentType="application/json",
-        **_encryption_args()
-    )
-
-
-def _encryption_args():
-    if S3_KMS_KEY_ID:
-        return {
-            "ServerSideEncryption": "aws:kms",
-            "SSEKMSKeyId": S3_KMS_KEY_ID
-        }
-    return {"ServerSideEncryption": "AES256"}
-
-
-# ============================================================
-# LIST DOCUMENTS
-# ============================================================
 
 def list_documents():
-
-    response = s3_client.list_objects_v2(
-        Bucket=BUCKET_NAME,
-        Prefix="documents/"
-    )
-
     documents = []
+    if resolve_storage_backend() == "local":
+        documents_dir = _local_root() / "documents"
+        if not documents_dir.exists():
+            return documents
+        for path in sorted(documents_dir.iterdir()):
+            if path.suffix.lower() not in {".pdf", ".csv"}:
+                continue
+            documents.append(
+                {
+                    "document_id": path.stem,
+                    "filename": path.name,
+                    "key": f"documents/{path.name}",
+                }
+            )
+        return documents
 
-    for obj in response.get(
-        "Contents",
-        []
-    ):
-
+    bucket = _bucket_name()
+    response = _get_s3_client().list_objects_v2(Bucket=bucket, Prefix="documents/")
+    for obj in response.get("Contents", []):
         key = obj["Key"]
-
         if key.lower().endswith((".pdf", ".csv")):
-
-            filename = key.split(
-                "/"
-            )[-1]
-
+            filename = key.split("/")[-1]
             document_id = filename.rsplit(".", 1)[0]
-
-            documents.append({
-
-                "document_id":
-                    document_id,
-
-                "filename":
-                    filename,
-
-                "key":
-                    key
-            })
-
+            documents.append(
+                {
+                    "document_id": document_id,
+                    "filename": filename,
+                    "key": key,
+                }
+            )
     return documents
 
 
-# ============================================================
-# LIST EMBEDDING OBJECTS
-# ============================================================
-
-def list_embedding_objects(
-    document_id
-):
+def list_embedding_objects(document_id):
+    if resolve_storage_backend() == "local":
+        prefix_dir = _local_root() / "embeddings" / document_id
+        if not prefix_dir.exists():
+            return []
+        return [
+            {"Key": f"embeddings/{document_id}/{path.name}"}
+            for path in sorted(prefix_dir.glob("*.json"))
+        ]
 
     objects = []
-
     continuation_token = None
-
+    bucket = _bucket_name()
     while True:
-
         params = {
-            "Bucket": BUCKET_NAME,
-            "Prefix":
-                f"embeddings/{document_id}/"
+            "Bucket": bucket,
+            "Prefix": f"embeddings/{document_id}/",
         }
-
         if continuation_token:
-
-            params[
-                "ContinuationToken"
-            ] = continuation_token
-
-        response = (
-            s3_client
-            .list_objects_v2(**params)
-        )
-
-        objects.extend(
-            response.get(
-                "Contents",
-                []
-            )
-        )
-
-        if not response.get(
-            "IsTruncated",
-            False
-        ):
-
+            params["ContinuationToken"] = continuation_token
+        response = _get_s3_client().list_objects_v2(**params)
+        objects.extend(response.get("Contents", []))
+        if not response.get("IsTruncated", False):
             break
-
-        continuation_token = (
-            response.get(
-                "NextContinuationToken"
-            )
-        )
-
+        continuation_token = response.get("NextContinuationToken")
     return objects
 
 
-# ============================================================
-# GET OBJECT
-# ============================================================
-
 def get_object(key):
-
-    response = s3_client.get_object(
-        Bucket=BUCKET_NAME,
-        Key=key
-    )
-
-    return response[
-        "Body"
-    ].read()
+    if resolve_storage_backend() == "local":
+        return _local_path(key).read_bytes()
+    bucket = _bucket_name()
+    response = _get_s3_client().get_object(Bucket=bucket, Key=key)
+    return response["Body"].read()

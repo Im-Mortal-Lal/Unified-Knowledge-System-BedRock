@@ -6,8 +6,9 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf.errors import PdfReadError
 from services.privacy_service import redact_sensitive_data
-from services.pdf_service import process_pdf
+from services.pdf_service import chunk_settings, process_pdf
 from services.embedding_service import generate_embeddings
+from services.faiss_store import persist_document_index
 from services.s3_service import upload_pdf, upload_chunk
 
 
@@ -67,6 +68,7 @@ def process_document(
     # Upload chunks
     # -------------------------
 
+    stored_chunks = []
     for index, (document, embedding) in enumerate(
         zip(documents, embeddings)
     ):
@@ -95,6 +97,13 @@ def process_document(
             chunk_id,
             chunk_data
         )
+        stored_chunks.append(chunk_data)
+
+    try:
+        persist_document_index(document_id, stored_chunks)
+    except Exception:
+        # Retrieval can rebuild the FAISS index from stored chunk records.
+        pass
 
     return {
 
@@ -142,9 +151,10 @@ def _process_csv(file_bytes):
             rows.append(f"Row {row_number}: " + "; ".join(values))
         if not rows:
             raise InvalidDocumentError("The CSV contains no data records.")
+        chunk_size, chunk_overlap = chunk_settings()
         splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1000,
-            chunk_overlap=200,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
         )
         chunks = splitter.split_text("\n".join(rows))
         documents = [

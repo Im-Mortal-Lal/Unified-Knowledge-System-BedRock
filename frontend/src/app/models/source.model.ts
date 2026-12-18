@@ -3,5 +3,7 @@ export interface Source {
   chunk_id?: string;
   citation_label?: string;
   filename?: string;
+  page?: number | string | null;
   score?: number;
+  snippet?: string;
 }

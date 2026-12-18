@@ -346,6 +346,21 @@ input {
   font-weight: 600;
 }
 
+.source-chunk,
+.source-snippet {
+  margin-top: 6px;
+  color: #334155;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.source-snippet {
+  margin-top: 6px;
+  color: #334155;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
 .status-text,
 .status-pill,
 .error-banner {

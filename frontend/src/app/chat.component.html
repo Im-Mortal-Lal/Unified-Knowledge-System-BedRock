@@ -181,10 +181,14 @@
             <ul class="source-list">
               <li *ngFor="let source of message.sources">
                 <div class="source-name">{{ source.filename || source.document_id }}</div>
+                <div *ngIf="source.page !== undefined && source.page !== null" class="source-chunk">
+                  Page: {{ source.page }}
+                </div>
                 <div *ngIf="source.chunk_id" class="source-chunk">
                   <span *ngIf="source.citation_label">[{{ source.citation_label }}] </span>
                   Chunk: {{ source.chunk_id }}
                 </div>
+                <div *ngIf="source.snippet" class="source-snippet">{{ source.snippet }}</div>
               </li>
             </ul>
           </div>

@@ -25,6 +25,8 @@ services:
         condition: service_healthy
     ports:
       - "8003:8000"
+    volumes:
+      - rag_data:/app/data
 
   user:
     build:
@@ -34,3 +36,4 @@ services:
 
 volumes:
   mongo_data:
+  rag_data:

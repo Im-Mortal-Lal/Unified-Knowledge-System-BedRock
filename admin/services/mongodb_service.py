@@ -5,14 +5,20 @@ from pymongo.errors import PyMongoError
 
 
 MONGO_URI = os.getenv("MONGO_URI")
-
-MONGO_DB_NAME = os.getenv(
-    "MONGO_DB_NAME",
-    "prototype_cloude"
-)
+MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "prototype_cloude")
 
 _client = None
 _db = None
+
+
+def _use_memory_backend() -> bool:
+    backend = os.getenv("MONGO_BACKEND", "").strip().lower()
+    uri = os.getenv("MONGO_URI") or ""
+    if backend == "memory" or uri.startswith("mongomock://"):
+        return True
+    if uri:
+        return False
+    return os.getenv("APP_ENV", "development").lower() != "production"
 
 
 def _ensure_indexes(db):
@@ -36,45 +42,45 @@ def _ensure_indexes(db):
     )
 
 
-def get_db():
+def reset_db_cache():
+    """Used by tests to swap Mongo backends between cases."""
+    global _client, _db
+    _client = None
+    _db = None
 
+
+def get_db():
     global _client
     global _db
 
     if _db is not None:
         return _db
 
-    if not MONGO_URI:
+    if _use_memory_backend():
+        import mongomock
 
-        raise RuntimeError(
-            "MONGO_URI environment variable is not configured"
-        )
-
-    try:
-
-        _client = MongoClient(
-            MONGO_URI,
-            serverSelectionTimeoutMS=5000
-        )
-
-        # Force MongoDB connection
-        _client.admin.command("ping")
-
+        _client = mongomock.MongoClient()
         db = _client[MONGO_DB_NAME]
         _ensure_indexes(db)
         _db = db
-
         return _db
 
-    except PyMongoError as exc:
+    mongo_uri = os.getenv("MONGO_URI")
+    if not mongo_uri:
+        raise RuntimeError("MONGO_URI environment variable is not configured")
 
-        raise RuntimeError(
-            "MongoDB connection failed"
-        ) from exc
+    try:
+        _client = MongoClient(mongo_uri, serverSelectionTimeoutMS=5000)
+        _client.admin.command("ping")
+        db = _client[MONGO_DB_NAME]
+        _ensure_indexes(db)
+        _db = db
+        return _db
+    except PyMongoError as exc:
+        raise RuntimeError("MongoDB connection failed") from exc
 
 
 def get_conversations_collection():
-
     return get_db()["conversations"]
 
 
@@ -83,7 +89,5 @@ def get_users_collection():
 
 
 def check_mongodb():
-
     get_db()
-
     return True

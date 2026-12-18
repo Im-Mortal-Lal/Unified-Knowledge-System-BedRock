@@ -25,16 +25,16 @@ that same owned session before generating a response. The default context limit 
 `CHAT_HISTORY_MAX_CHARS`). The history is included once, separately from the current
 question. It helps resolve follow-up references but is explicitly not treated as
 verified evidence. Document questions still retrieve selected, authorized document
-chunks through the current S3-backed vector cache and cosine similarity pipeline.
+chunks through the S3-backed chunk cache and a FAISS index, orchestrated by the
+LangGraph in `rag_graph/`.
 The exchange is appended atomically only after generation succeeds; model failures
 do not persist a fabricated assistant response. Persistence is not transactional
 with the Bedrock call, so a database failure after generation returns an error and
 the user can retry.
 
 The repository has no Bedrock Knowledge Base ID or Knowledge Bases retrieval path
-configured. RAG therefore continues using S3-backed vectors and in-process cosine
-ranking. Migration to a Bedrock Knowledge Base/vector store is intentionally gated
-until its configured resource ID and synchronized data source are available.
+configured. RAG uses S3-backed chunk records and per-document FAISS indexes.
+See `docs/AGENTIC_RAG_WALKTHROUGH.md` for the retrieve / grade / rewrite loop.
 
 ## API
 

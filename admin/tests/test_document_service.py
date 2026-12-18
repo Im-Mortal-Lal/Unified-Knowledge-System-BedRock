@@ -1,5 +1,9 @@
+import os
 import unittest
 from unittest.mock import patch
+
+os.environ.setdefault("BUCKET_NAME", "synthetic-test-bucket")
+os.environ.setdefault("STORAGE_BACKEND", "s3")
 
 from langchain_core.documents import Document
 from pypdf.errors import PdfReadError
@@ -10,7 +14,8 @@ from services.s3_service import upload_pdf
 
 class DocumentIngestionTests(unittest.TestCase):
     def test_pdf_storage_helper_uploads_original_pdf(self):
-        with patch("services.s3_service.s3_client.put_object") as put_object:
+        with patch("services.s3_service._get_s3_client") as get_client:
+            put_object = get_client.return_value.put_object
             upload_pdf(b"%PDF-synthetic", "pdf-doc")
 
         self.assertEqual(put_object.call_args.kwargs["Key"], "documents/pdf-doc.pdf")

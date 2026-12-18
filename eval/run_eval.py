@@ -23,12 +23,14 @@ os.environ.setdefault("LLM_BACKEND", "extractive")
 os.environ.setdefault("GRADE_BACKEND", "lexical")
 os.environ.setdefault("STORAGE_BACKEND", "local")
 os.environ.setdefault("MONGO_BACKEND", "memory")
+os.environ.setdefault("RETRIEVAL_MODE", "hybrid")
 os.environ.setdefault("FAISS_INDEX_DIR", str(ROOT / "data" / "eval_faiss"))
 os.environ.setdefault("LOCAL_STORAGE_DIR", str(ROOT / "data" / "eval_storage"))
 
 from eval.build_corpus import QA_PATH, SAMPLE_DIR, main as build_corpus  # noqa: E402
 from services.embedding_service import embed_query  # noqa: E402
-from services.faiss_store import persist_document_index, search_vectors  # noqa: E402
+from services.faiss_store import persist_document_index  # noqa: E402
+from services.hybrid_retrieval import rank_chunks  # noqa: E402
 from services.pdf_service import process_pdf  # noqa: E402
 
 
@@ -137,7 +139,7 @@ def run() -> dict:
     for row in questions:
         started = time.perf_counter()
         query_vector = embed_query(row["question"])
-        retrieved = search_vectors(query_vector, chunks, top_k=5)
+        retrieved = rank_chunks(query_vector, chunks, top_k=5, query_text=row["question"])
         elapsed_ms = (time.perf_counter() - started) * 1000
         latencies_ms.append(elapsed_ms)
         recall3 = hit_at_k(retrieved, row["evidence_snippet"], 3)
@@ -169,6 +171,7 @@ def run() -> dict:
         "question_count": len(questions),
         "chunk_count": len(chunks),
         "embedding_backend": os.getenv("EMBEDDING_BACKEND", "local"),
+        "retrieval_mode": os.getenv("RETRIEVAL_MODE", "hybrid"),
         "recall_at_3": hits_at_3 / len(questions),
         "recall_at_5": hits_at_5 / len(questions),
         "hits_at_3": hits_at_3,

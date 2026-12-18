@@ -150,6 +150,37 @@ def list_embedding_objects(document_id):
     return objects
 
 
+def delete_document_objects(document_id: str) -> None:
+    """Remove the original file and embedding JSON for one document."""
+    if resolve_storage_backend() == "local":
+        root = _local_root()
+        for suffix in (".pdf", ".csv"):
+            path = root / "documents" / f"{document_id}{suffix}"
+            if path.exists():
+                path.unlink()
+        embedding_dir = root / "embeddings" / document_id
+        if embedding_dir.exists():
+            for child in embedding_dir.glob("*"):
+                if child.is_file():
+                    child.unlink()
+            embedding_dir.rmdir()
+        return
+
+    bucket = _bucket_name()
+    if not bucket:
+        return
+    client = _get_s3_client()
+    keys = []
+    for prefix in (f"documents/{document_id}", f"embeddings/{document_id}/"):
+        response = client.list_objects_v2(Bucket=bucket, Prefix=prefix)
+        keys.extend(item["Key"] for item in response.get("Contents", []))
+    if keys:
+        client.delete_objects(
+            Bucket=bucket,
+            Delete={"Objects": [{"Key": key} for key in keys]},
+        )
+
+
 def get_object(key):
     if resolve_storage_backend() == "local":
         return _local_path(key).read_bytes()

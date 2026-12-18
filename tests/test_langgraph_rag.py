@@ -57,9 +57,13 @@ def test_graph_retrieves_grades_and_returns_citations(monkeypatch):
     assert result["graph_trace"]["nodes"] == [
         "contextualize_query",
         "retrieve",
+        "rerank",
         "grade_documents",
         "generate",
     ]
+    assert result["graph_trace"]["reranked_count"] == 1
+    assert "retrieve" in result["graph_trace"]["timings_ms"]
+    assert result["graph_trace"]["total_latency_ms"] >= 0
     assert result["graph_trace"]["rewrite_count"] == 0
     assert result["graph_trace"]["thread_id"] == "thread-citations"
 

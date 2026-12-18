@@ -4,7 +4,7 @@ Tech stack: Python, FastAPI, LangGraph, FAISS, Amazon S3, MongoDB Atlas, AWS Bed
 
 This repository is the backend and clients for a document question-answering system. You upload PDFs or employee CSVs, the service chunks and indexes them, and chat answers are grounded in retrieved passages with source citations.
 
-The chat path is an explicit LangGraph `StateGraph`. Follow-up questions are rewritten from conversation history, FAISS retrieves candidate chunks, a grader keeps or rejects them, and a rewrite loop can run before generation. The older FastAPI routes, S3 object layout, MongoDB conversation schema, and Angular response fields are unchanged.
+The chat path is an explicit LangGraph `StateGraph`. Follow-up questions are rewritten from conversation history, hybrid search fuses FAISS and BM25, a reranker reorders the pool, a grader keeps or rejects the remaining chunks, and a rewrite loop can run before generation. The older FastAPI routes, S3 object layout, MongoDB conversation schema, and Angular response fields are unchanged. The Angular workspace also shows the graph trace, citations, and a document library with upload progress.
 
 ## Architecture
 
@@ -17,8 +17,9 @@ flowchart TD
     Graph --> C[contextualize_query]
     C -->|needs retrieval| R[retrieve]
     C -->|small talk| G[generate]
-    R --> FAISS[FAISS IndexFlatIP]
-    FAISS --> Grade[grade_documents]
+    R --> Hybrid[FAISS IndexFlatIP plus BM25 RRF]
+    Hybrid --> Rerank[rerank]
+    Rerank --> Grade[grade_documents]
     Grade -->|relevant chunks| G
     Grade -->|no relevant chunks and rewrites left| W[rewrite_query]
     W --> R
@@ -31,22 +32,22 @@ flowchart TD
     Embed --> FAISS
 ```
 
-Ingestion still writes the original file and chunk JSON to S3. Retrieval loads those chunks, persists a per-document FAISS index under `data/faiss`, and ranks with inner product over L2-normalized vectors. If AWS credentials are missing, embeddings fall back to a deterministic local hasher so indexing, tests, and the offline eval can run without paid keys.
+Ingestion still writes the original file and chunk JSON to S3. Retrieval loads those chunks, persists a per-document FAISS index under `data/faiss`, and by default fuses FAISS inner-product ranks with a pure-Python BM25 rank using Reciprocal Rank Fusion. `RETRIEVAL_MODE` can switch that path to vector-only or BM25-only. The reranker then reorders the pool before grading. If AWS credentials are missing, embeddings fall back to a deterministic local hasher, query rewrite falls back to rules, and reranking falls back to a lexical scorer, so indexing, tests, and the offline eval can run without paid keys.
 
 ## Measured results
 
-These numbers come from `python -m eval.run_eval` on this repository's sample corpus. The runner indexed five generated PDFs through the same parse, chunk, embed, and FAISS path used by the API, then scored 100 questions. Embeddings were the local hashing fallback. Retrieval latency is query embedding plus FAISS search only.
+These numbers come from `python -m eval.run_eval` on this repository's sample corpus. The runner indexed five generated PDFs through the same parse, chunk, and embed path used by the API, then scored 100 questions with hybrid FAISS plus BM25 retrieval. Embeddings were the local hashing fallback. Retrieval latency is query embedding plus hybrid ranking only. The reranker and chat model are not part of this retrieval timer.
 
 | Metric | Result | Status |
 | --- | --- | --- |
-| Recall@5 | 0.95 (95/100) | measured |
-| Recall@3 | 0.90 (90/100) | measured |
-| Retrieval latency p50 | 0.483 ms | measured |
-| Retrieval latency p95 | 0.592 ms | measured |
+| Recall@5 | 0.97 (97/100) | measured |
+| Recall@3 | 0.95 (95/100) | measured |
+| Retrieval latency p50 | 0.952 ms | measured |
+| Retrieval latency p95 | 1.064 ms | measured |
 | RAGAS answer faithfulness | — | not yet measured; requires LLM API credentials |
 | End-to-end LLM answer latency | — | not yet measured; requires LLM API credentials |
 
-The raw JSON is in `results/retrieval_eval.json` and `results/retrieval_eval_summary.json`. Do not treat the retrieval latency as chat latency: generation, HTTP, and MongoDB writes were not part of that timer.
+The raw JSON is in `results/retrieval_eval.json` and `results/retrieval_eval_summary.json`. Do not treat the retrieval latency as chat latency: reranking, generation, HTTP, and MongoDB writes were not part of that timer.
 
 A separate live Bedrock evaluation from an earlier 33-question run is still stored under `evaluation/`. That run used a different document set and is not the source of the table above.
 
@@ -110,10 +111,10 @@ pytest
 python -m eval.run_eval
 ```
 
-`pytest` covers PDF page metadata and chunking, FAISS ranking, citation formatting, history contextualization, the LangGraph rewrite loop, FastAPI chat with local storage and in-memory MongoDB, and the 100-question harness.
+`pytest` covers PDF page metadata and chunking, FAISS and hybrid ranking, citation formatting, history contextualization, the rerank node, the LangGraph rewrite loop, FastAPI chat with local storage and in-memory MongoDB, and the 100-question harness.
 
 `python -m eval.run_eval` rebuilds `eval/sample_docs` if needed, scores Recall@3 and Recall@5, records p50/p95 retrieval latency, and writes `results/`. Faithfulness stays unmeasured unless a later run actually calls an LLM judge.
 
 ## Learning the graph
 
-Read `docs/AGENTIC_RAG_WALKTHROUGH.md` for the state transitions, conditional edges, grader fallback, and rewrite loop. `docs/ARCHITECTURE.md` and `docs/EVALUATION.md` describe the same code paths without repeating the walkthrough.
+Read `docs/AGENTIC_RAG_WALKTHROUGH.md` for the state transitions, hybrid search, rerank node, conditional edges, grader fallback, rewrite loop, and `graph_trace` timings. `docs/ARCHITECTURE.md` and `docs/EVALUATION.md` describe the same code paths without repeating the walkthrough.

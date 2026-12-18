@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpEventType } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -9,7 +10,7 @@ import { ChatService } from './core/services/chat.service';
 import { DocumentService } from './core/services/document.service';
 import { ApiService } from './core/services/api.service';
 import { AuthService } from './core/services/auth.service';
-import { ChatMessage } from './models/chat.model';
+import { ChatMessage, GraphTrace } from './models/chat.model';
 import { Document } from './models/document.model';
 import { Conversation } from './models/conversation.model';
 
@@ -53,6 +54,9 @@ export class ChatComponent implements OnInit {
   documentsError = '';
   documentUploadError = '';
   documentUploadSuccess = '';
+  uploadProgress: number | null = null;
+  dragging = false;
+  deletingDocumentId: string | null = null;
   chatError = '';
   historyError = '';
   deletingSessionId: string | null = null;
@@ -186,13 +190,74 @@ export class ChatComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
+    if (file) {
+      this.beginUpload(file);
+    }
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = true;
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = false;
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      this.beginUpload(file);
+    }
+  }
+
+  refreshDocuments(): void {
+    this.loadDocuments();
+  }
+
+  deleteDocument(documentId: string): void {
+    this.deletingDocumentId = documentId;
+    this.documentUploadError = '';
+    this.apiService.deleteDocument(documentId).subscribe({
+      next: () => {
+        this.selectedDocuments = this.selectedDocuments.filter((id) => id !== documentId);
+        this.deletingDocumentId = null;
+        this.documentUploadSuccess = 'Document removed.';
+        this.loadDocuments();
+      },
+      error: () => {
+        this.deletingDocumentId = null;
+        this.documentUploadError = 'Unable to delete that document.';
+      }
+    });
+  }
+
+  formatBytes(value?: number | null): string {
+    if (!value) {
+      return '';
+    }
+    if (value < 1024) {
+      return `${value} B`;
+    }
+    if (value < 1024 * 1024) {
+      return `${(value / 1024).toFixed(1)} KB`;
+    }
+    return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  nodeTiming(trace: GraphTrace | undefined, node: string): number | null {
+    const value = trace?.timings_ms?.[node];
+    return typeof value === 'number' ? value : null;
+  }
+
+  private beginUpload(file: File): void {
     this.documentUploadError = '';
     this.documentUploadSuccess = '';
-    if (!file) {
-      return;
-    }
     const extension = file.name.toLowerCase().split('.').pop();
-    const validPdf = extension === 'pdf' && file.type === 'application/pdf';
+    const validPdf = extension === 'pdf' && (file.type === 'application/pdf' || file.type === '');
     const validCsv = extension === 'csv' && [
       'text/csv',
       'application/csv',
@@ -207,10 +272,17 @@ export class ChatComponent implements OnInit {
     }
 
     this.uploadingDocument = true;
-    this.apiService.uploadDocument(file).subscribe({
-      next: (response) => {
-        this.documentUploadSuccess = `${response.data.filename} uploaded successfully.`;
-        this.loadDocuments();
+    this.uploadProgress = 0;
+    this.apiService.uploadDocumentWithProgress(file).subscribe({
+      next: (event) => {
+        if (event.type === HttpEventType.UploadProgress && event.total) {
+          this.uploadProgress = Math.round((100 * event.loaded) / event.total);
+        }
+        if (event.type === HttpEventType.Response && event.body) {
+          this.documentUploadSuccess = `${event.body.data.filename} uploaded successfully.`;
+          this.uploadProgress = 100;
+          this.loadDocuments();
+        }
       },
       error: (error: { status?: number }) => {
         this.documentUploadError = error.status === 413
@@ -219,11 +291,13 @@ export class ChatComponent implements OnInit {
             ? 'The file could not be accepted. Choose a valid PDF or UTF-8 CSV.'
             : error.status === 503
               ? 'Document processing is temporarily unavailable.'
-              : 'Unable to upload this PDF. Please try again.';
+              : 'Unable to upload this file. Please try again.';
         this.uploadingDocument = false;
+        this.uploadProgress = null;
       },
       complete: () => {
         this.uploadingDocument = false;
+        this.uploadProgress = null;
       }
     });
   }
@@ -460,6 +534,7 @@ export class ChatComponent implements OnInit {
           role: 'assistant',
           content: response.answer ?? '',
           sources: response.sources ?? [],
+          graphTrace: response.graph_trace,
           timestamp: new Date()
         };
 

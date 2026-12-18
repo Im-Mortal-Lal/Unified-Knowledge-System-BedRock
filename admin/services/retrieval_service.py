@@ -3,7 +3,8 @@ import logging
 
 import numpy as np
 
-from services.faiss_store import persist_document_index, search_vectors
+from services.faiss_store import persist_document_index
+from services.hybrid_retrieval import rank_chunks
 from services.s3_service import get_object, list_embedding_objects
 
 
@@ -59,7 +60,13 @@ def clear_document_cache(document_id=None):
     _embedding_cache.pop(document_id, None)
 
 
-def retrieve_documents(query_embedding, document_ids, top_k=5):
+def retrieve_documents(query_embedding, document_ids, top_k=5, query_text=None):
+    """Search selected documents.
+
+    `RETRIEVAL_MODE=hybrid` fuses FAISS and BM25 with reciprocal rank fusion.
+    `vector` and `bm25` keep a single ranker. Callers that omit `query_text`
+    still get the original FAISS ranking.
+    """
     all_chunks = []
     for document_id in document_ids:
         all_chunks.extend(load_document_embeddings(document_id))
@@ -69,19 +76,12 @@ def retrieve_documents(query_embedding, document_ids, top_k=5):
 
     query_vector = np.asarray(query_embedding, dtype=np.float32)
     if query_vector.ndim != 1 or float(np.linalg.norm(query_vector)) == 0.0:
-        return []
+        if not (query_text and str(query_text).strip()):
+            return []
 
-    ranked = search_vectors(query_vector, all_chunks, top_k=top_k)
-    results = []
-    for chunk in ranked:
-        results.append(
-            {
-                "score": float(chunk["score"]),
-                "text": chunk["text"],
-                "metadata": chunk.get("metadata") or {},
-                "document_id": chunk["document_id"],
-                "chunk_id": chunk["chunk_id"],
-                "filename": chunk.get("filename"),
-            }
-        )
-    return results
+    return rank_chunks(
+        query_vector,
+        all_chunks,
+        top_k=top_k,
+        query_text=query_text,
+    )

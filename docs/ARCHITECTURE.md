@@ -8,11 +8,12 @@ The system still has three runtime pieces: the Angular (or Streamlit) client, th
 
 Document questions take this route:
 
-1. `contextualize_query` builds a standalone search string from the question and prior turns.
-2. `retrieve` embeds that string and searches FAISS.
-3. `grade_documents` filters weak chunks.
-4. `rewrite_query` may run, then retrieval repeats, up to `MAX_QUERY_REWRITES`.
-5. `generate` writes the answer and structured citations.
+1. `contextualize_query` builds a standalone search string from the question and prior turns. It uses the chat model when `QUERY_REWRITE_BACKEND` resolves to `llm`, and the rule rewriter otherwise.
+2. `retrieve` embeds that string and, by default, fuses FAISS `IndexFlatIP` with BM25 using Reciprocal Rank Fusion.
+3. `rerank` reorders the candidate pool. The LLM reranker runs only when configured and available; otherwise a lexical reranker is used.
+4. `grade_documents` filters weak chunks.
+5. `rewrite_query` may run, then retrieval repeats, up to `MAX_QUERY_REWRITES`.
+6. `generate` writes the answer and structured citations. `graph_trace` includes node timings, rewrite count, and the retrieved / reranked / relevant counts.
 
 General questions with document context turned off still use `generate_general_answer` and do not search FAISS.
 
@@ -26,7 +27,7 @@ S3 remains the production object store. `STORAGE_BACKEND=local` writes the same 
 
 Production embeddings use Amazon Bedrock Titan when credentials are available. The local hashing embedder is the offline fallback.
 
-Retrieval no longer ranks with a handwritten NumPy loop. Chunks are loaded into memory, then FAISS `IndexFlatIP` scores L2-normalized vectors. The `/chat` route still asks for top 8 chunks.
+Retrieval no longer ranks with a handwritten NumPy loop. Chunks are loaded into memory, then FAISS `IndexFlatIP` scores L2-normalized vectors. Hybrid mode also scores the same chunk text with BM25 and fuses the two lists. `RETRIEVAL_MODE`, `RRF_K`, and `RETRIEVAL_CANDIDATE_POOL` control that path. The display `score` stays a similarity-like value so grading thresholds remain meaningful; result order follows the fused rank. The `/chat` route still asks for top 8 chunks.
 
 ## Persistence
 
@@ -36,4 +37,4 @@ LangGraph checkpoints are separate. They default to in-process `MemorySaver` key
 
 ## Clients
 
-The Angular app still posts `question`, `document_ids`, `use_documents`, and `session_id` to `/chat`. It still reads `answer`, `sources`, `session_id`, and `conversation_id`. Sources now also carry `page` and `snippet`, which the chat view displays when present. Extra fields such as `citations` and `graph_trace` are ignored by older UI code and available to newer clients.
+The Angular app still posts `question`, `document_ids`, `use_documents`, and `session_id` to `/chat`. It still reads `answer`, `sources`, `session_id`, and `conversation_id`. Sources also carry `page` and `snippet`. The chat view shows those citations and a collapsible LangGraph trace from `graph_trace`, including node order, rewrite count, chunk counts, the standalone query, grounding, and timings. The document library supports drag-and-drop upload, progress, selection, metadata, refresh, and `DELETE /documents/{document_id}`.

@@ -6,25 +6,26 @@ There are two evaluation tracks in this repository. They measure different thing
 
 `python -m eval.run_eval` is the reproducible track.
 
-The sample corpus is five generated PDFs in `eval/sample_docs`. `eval/build_corpus.py` writes those PDFs and `eval/qa_100.jsonl`. Each question has a gold evidence snippet copied from one sentence in the corpus. The runner parses the PDFs with `process_pdf`, chunks with the production splitter settings, embeds with the local hasher, and searches a FAISS index over the resulting chunks.
+The sample corpus is five generated PDFs in `eval/sample_docs`. `eval/build_corpus.py` writes those PDFs and `eval/qa_100.jsonl`. Each question has a gold evidence snippet copied from one sentence in the corpus. The runner parses the PDFs with `process_pdf`, chunks with the production splitter settings, embeds with the local hasher, and ranks the chunks with the same hybrid FAISS plus BM25 path used by `retrieve_documents` when `RETRIEVAL_MODE=hybrid`.
 
 A question is a hit at k when the gold snippet appears in any of the top-k chunk texts.
 
-Measured on this VM and saved in `results/retrieval_eval_summary.json`:
+Measured on this VM and saved in `results/retrieval_eval_summary.json` at `2026-12-18T13:58:26.674005+00:00`:
 
 - Questions: 100
 - Indexed chunks: 20
 - Embedding backend: local
-- Recall@3: 0.90 (90/100)
-- Recall@5: 0.95 (95/100)
-- Retrieval latency p50: 0.483 ms
-- Retrieval latency p95: 0.592 ms
+- Retrieval mode: hybrid
+- Recall@3: 0.95 (95/100)
+- Recall@5: 0.97 (97/100)
+- Retrieval latency p50: 0.952 ms
+- Retrieval latency p95: 1.064 ms
 - RAGAS answer faithfulness: not yet measured; requires LLM API credentials
 - End-to-end LLM answer latency: not yet measured; requires LLM API credentials
 
-Retrieval latency is the wall-clock time for local query embedding plus FAISS search. It does not include PDF parsing, index build, HTTP, MongoDB, or answer generation.
+Retrieval latency is the wall-clock time for local query embedding plus hybrid ranking. It does not include PDF parsing, index build, reranking, HTTP, MongoDB, or answer generation.
 
-The five Recall@5 misses in that run were Q010, Q050, Q070, Q094, and Q096. Those questions share fewer distinctive terms with their gold sentences, which is expected for a hashing embedder.
+The Recall@5 misses in that run were Q003, Q010, and Q096. Recall@3 also missed Q050 and Q070. Those questions share fewer distinctive terms with their gold sentences.
 
 ## Earlier live Bedrock evaluation
 

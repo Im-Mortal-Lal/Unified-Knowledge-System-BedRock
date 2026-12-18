@@ -1,16 +1,17 @@
 {
-  "measured_at": "2026-12-18T13:11:45.337161+00:00",
+  "measured_at": "2026-12-18T14:02:05.292725+00:00",
   "question_count": 100,
   "chunk_count": 20,
   "embedding_backend": "local",
-  "recall_at_3": 0.9,
-  "recall_at_5": 0.95,
-  "hits_at_3": 90,
-  "hits_at_5": 95,
+  "retrieval_mode": "hybrid",
+  "recall_at_3": 0.95,
+  "recall_at_5": 0.97,
+  "hits_at_3": 95,
+  "hits_at_5": 97,
   "retrieval_latency_ms": {
-    "p50": 0.483,
-    "p95": 0.592,
-    "mean": 0.49
+    "p50": 1.022,
+    "p95": 1.097,
+    "mean": 1.026
   },
   "ragas_faithfulness": {
     "measured": false,
@@ -25,9 +26,9 @@
     {
       "id": "Q001",
       "question": "What does the ingestion service extract from a PDF before chunking?",
-      "recall_at_3": false,
+      "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.633,
+      "latency_ms": 1.231,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -36,10 +37,10 @@
           "score": 0.46648845076560974
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
-          "page": 2,
-          "score": 0.39443439245224
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-0",
+          "page": 1,
+          "score": 0.36698615550994873
         },
         {
           "filename": "ingestion_storage.pdf",
@@ -48,16 +49,16 @@
           "score": 0.36792516708374023
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-0",
-          "page": 1,
-          "score": 0.36698615550994873
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.39443439245224
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.3629525899887085
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.35507556796073914
         }
       ]
     },
@@ -66,7 +67,7 @@
       "question": "What default character window and overlap does recursive chunking use?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.568,
+      "latency_ms": 1.116,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -87,16 +88,16 @@
           "score": 0.2503495216369629
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.22789441049098969
-        },
-        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-3",
           "page": 4,
           "score": 0.17084652185440063
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.1527538150548935
         }
       ]
     },
@@ -104,8 +105,8 @@
       "id": "Q003",
       "question": "Which identifiers and fields are stored on each chunk?",
       "recall_at_3": false,
-      "recall_at_5": true,
-      "latency_ms": 0.491,
+      "recall_at_5": false,
+      "latency_ms": 1.069,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -114,10 +115,10 @@
           "score": 0.30151909589767456
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.22002151608467102
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.18528228998184204
         },
         {
           "filename": "conversational_rag.pdf",
@@ -126,25 +127,25 @@
           "score": 0.21638959646224976
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-0",
-          "page": 1,
-          "score": 0.20098912715911865
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.22002151608467102
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-3",
-          "page": 4,
-          "score": 0.18528228998184204
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-2",
+          "page": 3,
+          "score": 0.16562288999557495
         }
       ]
     },
     {
       "id": "Q004",
       "question": "Where does Amazon S3 keep the original uploaded PDF?",
-      "recall_at_3": false,
+      "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.475,
+      "latency_ms": 1.021,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -153,28 +154,28 @@
           "score": 0.3465694785118103
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-1",
-          "page": 2,
-          "score": 0.2987239956855774
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.2504456341266632
-        },
-        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-0",
           "page": 1,
           "score": 0.2371891438961029
         },
         {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.22552832961082458
+        },
+        {
           "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.23502740263938904
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.20781633257865906
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-1",
+          "page": 2,
+          "score": 0.2987239956855774
         }
       ]
     },
@@ -183,14 +184,8 @@
       "question": "Which MongoDB fields record document ownership?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.452,
+      "latency_ms": 0.996,
       "retrieved": [
-        {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-1",
-          "page": 2,
-          "score": 0.2639737129211426
-        },
         {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-0",
@@ -205,15 +200,21 @@
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.1190776377916336
+          "chunk_id": "faiss_indexing-1",
+          "page": 2,
+          "score": 0.2639737129211426
         },
         {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-3",
           "page": 4,
           "score": 0.11343483626842499
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.1190776377916336
         }
       ]
     },
@@ -222,7 +223,7 @@
       "question": "Which embedding options can produce query vectors?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.493,
+      "latency_ms": 0.992,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -232,15 +233,15 @@
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.1712236851453781
-        },
-        {
-          "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-1",
           "page": 2,
           "score": 0.14313675463199615
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.1712236851453781
         },
         {
           "filename": "conversational_rag.pdf",
@@ -249,10 +250,10 @@
           "score": 0.13263502717018127
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.10980527848005295
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.10103164613246918
         }
       ]
     },
@@ -261,7 +262,7 @@
       "question": "How many dimensions does the local hashing embedder use?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.476,
+      "latency_ms": 1.023,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -276,12 +277,6 @@
           "score": 0.28194499015808105
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.273599237203598
-        },
-        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-2",
           "page": 3,
@@ -292,6 +287,12 @@
           "chunk_id": "evaluation_metrics-1",
           "page": 2,
           "score": 0.22660097479820251
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-3",
+          "page": 4,
+          "score": 0.18397697806358337
         }
       ]
     },
@@ -300,19 +301,13 @@
       "question": "Why does FAISS IndexFlatIP use L2-normalized vectors?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.463,
+      "latency_ms": 0.999,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
           "page": 1,
           "score": 0.2773772180080414
-        },
-        {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.21701978147029877
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -322,15 +317,21 @@
         },
         {
           "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.21701978147029877
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-1",
+          "page": 2,
+          "score": 0.16353899240493774
+        },
+        {
+          "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-2",
           "page": 3,
           "score": 0.1758253425359726
-        },
-        {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.17193081974983215
         }
       ]
     },
@@ -339,7 +340,7 @@
       "question": "How many chunks does the FastAPI chat route request for document questions?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.523,
+      "latency_ms": 1.09,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -348,28 +349,28 @@
           "score": 0.39681297540664673
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.2881101369857788
-        },
-        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-3",
           "page": 4,
           "score": 0.26151660084724426
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-0",
-          "page": 1,
-          "score": 0.25662684440612793
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-3",
+          "page": 4,
+          "score": 0.205194890499115
         },
         {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-2",
           "page": 3,
           "score": 0.22815042734146118
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.19671304523944855
         }
       ]
     },
@@ -378,14 +379,8 @@
       "question": "Which sensitive values are masked before text is embedded?",
       "recall_at_3": false,
       "recall_at_5": false,
-      "latency_ms": 0.491,
+      "latency_ms": 1.024,
       "retrieved": [
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.2582482397556305
-        },
         {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
@@ -393,10 +388,16 @@
           "score": 0.25295186042785645
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
-          "page": 2,
-          "score": 0.24544766545295715
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.2582482397556305
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-0",
+          "page": 1,
+          "score": 0.17084847390651703
         },
         {
           "filename": "ingestion_storage.pdf",
@@ -405,10 +406,10 @@
           "score": 0.1784895658493042
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.17837360501289368
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.24544766545295715
         }
       ]
     },
@@ -417,7 +418,7 @@
       "question": "When is a standalone search query built relative to the first FAISS lookup?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.592,
+      "latency_ms": 1.107,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -432,10 +433,10 @@
           "score": 0.46369701623916626
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.4458642303943634
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.3863481283187866
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -444,10 +445,10 @@
           "score": 0.4011552929878235
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.3863481283187866
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.37665611505508423
         }
       ]
     },
@@ -456,7 +457,7 @@
       "question": "How are follow-up questions with pronouns such as its or that rewritten?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.521,
+      "latency_ms": 1.079,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -471,16 +472,16 @@
           "score": 0.18025897443294525
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-2",
-          "page": 3,
-          "score": 0.1590733528137207
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.07575363665819168
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-0",
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
           "page": 1,
-          "score": 0.08777328580617905
+          "score": 0.070087730884552
         },
         {
           "filename": "conversational_rag.pdf",
@@ -495,7 +496,7 @@
       "question": "What happens to retrieved chunks before the answer generator is allowed to run?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.534,
+      "latency_ms": 1.113,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -516,16 +517,16 @@
           "score": 0.36319655179977417
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.2994449734687805
-        },
-        {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-2",
           "page": 3,
           "score": 0.28669852018356323
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-0",
+          "page": 1,
+          "score": 0.2994449734687805
         }
       ]
     },
@@ -534,7 +535,7 @@
       "question": "What does the rewrite node do if grading rejects every chunk?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.487,
+      "latency_ms": 1.098,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -556,15 +557,15 @@
         },
         {
           "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.23598122596740723
-        },
-        {
-          "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-2",
           "page": 3,
           "score": 0.21446020901203156
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.23598122596740723
         }
       ]
     },
@@ -573,7 +574,7 @@
       "question": "How many rewrite retries are allowed before the loop stops?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.502,
+      "latency_ms": 1.067,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -582,28 +583,28 @@
           "score": 0.3975798189640045
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-1",
-          "page": 2,
-          "score": 0.27734309434890747
-        },
-        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-3",
           "page": 4,
           "score": 0.27243825793266296
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.26164841651916504
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-1",
+          "page": 2,
+          "score": 0.27734309434890747
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.24374544620513916
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.23609331250190735
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.24206438660621643
         }
       ]
     },
@@ -612,7 +613,7 @@
       "question": "What must generated answers stay grounded in?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.444,
+      "latency_ms": 0.971,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -621,28 +622,28 @@
           "score": 0.2751520872116089
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-3",
-          "page": 4,
-          "score": 0.17547282576560974
-        },
-        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-3",
           "page": 4,
           "score": 0.17163409292697906
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-1",
-          "page": 2,
-          "score": 0.16846036911010742
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-3",
+          "page": 4,
+          "score": 0.17547282576560974
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.1000659391283989
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
           "page": 1,
-          "score": 0.12332630157470703
+          "score": 0.07707738876342773
         }
       ]
     },
@@ -651,19 +652,19 @@
       "question": "Which fields does each source citation return?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.475,
+      "latency_ms": 0.994,
       "retrieved": [
-        {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-3",
-          "page": 4,
-          "score": 0.18306750059127808
-        },
         {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-3",
           "page": 4,
           "score": 0.1485976129770279
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-3",
+          "page": 4,
+          "score": 0.18306750059127808
         },
         {
           "filename": "ingestion_storage.pdf",
@@ -672,16 +673,16 @@
           "score": 0.12549766898155212
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.08498018234968185
-        },
-        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-2",
           "page": 3,
           "score": 0.07471500337123871
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.051411621272563934
         }
       ]
     },
@@ -690,7 +691,7 @@
       "question": "Which response fields does the Angular client still read?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.5,
+      "latency_ms": 1.063,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -705,22 +706,22 @@
           "score": 0.24641789495944977
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.2389386147260666
-        },
-        {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-0",
           "page": 1,
           "score": 0.22268974781036377
         },
         {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.2389386147260666
+        },
+        {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.2052614986896515
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.15732933580875397
         }
       ]
     },
@@ -729,7 +730,7 @@
       "question": "Where does LangGraph MemorySaver store node state?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.461,
+      "latency_ms": 1.014,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -756,10 +757,10 @@
           "score": 0.12626290321350098
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-3",
-          "page": 4,
-          "score": 0.11321821063756943
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.08172617852687836
         }
       ]
     },
@@ -768,7 +769,7 @@
       "question": "What does graph trace metadata report after a chat turn?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.475,
+      "latency_ms": 1.015,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -778,9 +779,15 @@
         },
         {
           "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-2",
+          "chunk_id": "conversational_rag-3",
+          "page": 4,
+          "score": 0.17320282757282257
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
           "page": 3,
-          "score": 0.22211425006389618
+          "score": 0.20627915859222412
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -789,16 +796,10 @@
           "score": 0.21272218227386475
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-2",
-          "page": 3,
-          "score": 0.20825737714767456
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.20627915859222412
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.16554094851016998
         }
       ]
     },
@@ -807,7 +808,7 @@
       "question": "Where are FAISS indexes persisted in this project?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.461,
+      "latency_ms": 0.987,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -846,7 +847,7 @@
       "question": "What matching file sits beside each persisted FAISS index?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.474,
+      "latency_ms": 1.034,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -867,16 +868,16 @@
           "score": 0.21509267389774323
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.1683955043554306
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.105593740940094
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-1",
-          "page": 2,
-          "score": 0.14191488921642303
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-2",
+          "page": 3,
+          "score": 0.10838022828102112
         }
       ]
     },
@@ -885,7 +886,7 @@
       "question": "What happens if a FAISS file is missing at retrieval time?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.481,
+      "latency_ms": 1.038,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -912,10 +913,10 @@
           "score": 0.3488074839115143
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.2928259074687958
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.2059839367866516
         }
       ]
     },
@@ -924,7 +925,7 @@
       "question": "Does IndexFlatIP train a coarse quantizer?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.435,
+      "latency_ms": 0.973,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -939,12 +940,6 @@
           "score": 0.2091820389032364
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.17205478250980377
-        },
-        {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-1",
           "page": 2,
@@ -952,9 +947,15 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.15135744214057922
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.13679155707359314
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.17205478250980377
         }
       ]
     },
@@ -963,7 +964,7 @@
       "question": "What does retrieval return for a zero query vector?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.459,
+      "latency_ms": 1.021,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -972,28 +973,28 @@
           "score": 0.3406006097793579
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.3033168613910675
-        },
-        {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
           "page": 1,
           "score": 0.28535884618759155
         },
         {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.3033168613910675
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.14986686408519745
+        },
+        {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-2",
           "page": 3,
           "score": 0.26688292622566223
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.2012258768081665
         }
       ]
     },
@@ -1002,19 +1003,13 @@
       "question": "When are document vectors cached in process memory?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.513,
+      "latency_ms": 1.011,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-1",
           "page": 2,
           "score": 0.36290988326072693
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.24202756583690643
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -1024,15 +1019,21 @@
         },
         {
           "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-3",
-          "page": 4,
-          "score": 0.20006847381591797
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.24202756583690643
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.16371722519397736
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-3",
+          "page": 4,
+          "score": 0.12483658641576767
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-3",
+          "page": 4,
+          "score": 0.14911532402038574
         }
       ]
     },
@@ -1041,7 +1042,7 @@
       "question": "What does clearing the document cache force on the next query?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.51,
+      "latency_ms": 1.048,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1050,22 +1051,22 @@
           "score": 0.45158785581588745
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.42425623536109924
-        },
-        {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-0",
           "page": 1,
           "score": 0.42042553424835205
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.37707042694091797
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.35397395491600037
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.42425623536109924
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -1080,25 +1081,13 @@
       "question": "How can a workspace search several document indexes together?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.507,
+      "latency_ms": 1.04,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-1",
           "page": 2,
           "score": 0.4055601954460144
-        },
-        {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.2984831929206848
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-0",
-          "page": 1,
-          "score": 0.252788782119751
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -1108,9 +1097,21 @@
         },
         {
           "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.2984831929206848
+        },
+        {
+          "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
           "page": 1,
           "score": 0.21082228422164917
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.14329074323177338
         }
       ]
     },
@@ -1119,13 +1120,25 @@
       "question": "Does top-k selection use FAISS search or a Python cosine loop?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.515,
+      "latency_ms": 1.036,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-1",
           "page": 2,
           "score": 0.5012293457984924
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.23276694118976593
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.26131564378738403
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -1138,18 +1151,6 @@
           "chunk_id": "faiss_indexing-3",
           "page": 4,
           "score": 0.2617555856704712
-        },
-        {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.26131564378738403
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.23276694118976593
         }
       ]
     },
@@ -1158,7 +1159,7 @@
       "question": "Which steps are included in the eval harness retrieval latency?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.499,
+      "latency_ms": 1.045,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -1180,15 +1181,15 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.31910738348960876
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-3",
           "page": 4,
           "score": 0.3436945974826813
-        },
-        {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-3",
-          "page": 4,
-          "score": 0.33174261450767517
         }
       ]
     },
@@ -1197,7 +1198,7 @@
       "question": "Where are chunk embeddings written in S3?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.449,
+      "latency_ms": 0.967,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1224,10 +1225,10 @@
           "score": 0.155177503824234
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-3",
-          "page": 4,
-          "score": 0.13137324154376984
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.12474111467599869
         }
       ]
     },
@@ -1236,7 +1237,7 @@
       "question": "How can local development store the same key layout as S3?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.488,
+      "latency_ms": 1.028,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1251,22 +1252,22 @@
           "score": 0.2878898084163666
         },
         {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.20994344353675842
+        },
+        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-0",
           "page": 1,
           "score": 0.26838985085487366
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.24264618754386902
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.2241077721118927
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-3",
+          "page": 4,
+          "score": 0.2075251340866089
         }
       ]
     },
@@ -1275,7 +1276,7 @@
       "question": "Why does the FAISS metadata file repeat the embedding?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.483,
+      "latency_ms": 1.018,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1284,22 +1285,22 @@
           "score": 0.48235905170440674
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.42212337255477905
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.3885311782360077
-        },
-        {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-3",
           "page": 4,
           "score": 0.35514217615127563
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.3064287602901459
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.42212337255477905
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -1314,7 +1315,7 @@
       "question": "What kind of scores does the API return after FAISS normalization?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.501,
+      "latency_ms": 1.049,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1329,31 +1330,31 @@
           "score": 0.2845239043235779
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-2",
-          "page": 3,
-          "score": 0.2639710307121277
-        },
-        {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-3",
           "page": 4,
           "score": 0.24989044666290283
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-3",
-          "page": 4,
-          "score": 0.24176470935344696
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.231925368309021
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-2",
+          "page": 3,
+          "score": 0.2639710307121277
         }
       ]
     },
     {
       "id": "Q035",
       "question": "What happens if the query vector dimension does not match the index?",
-      "recall_at_3": false,
+      "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.51,
+      "latency_ms": 1.071,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -1362,28 +1363,28 @@
           "score": 0.47724729776382446
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.36018896102905273
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.34426993131637573
-        },
-        {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-2",
           "page": 3,
           "score": 0.33734795451164246
         },
         {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.30504751205444336
+        },
+        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-2",
           "page": 3,
           "score": 0.33556652069091797
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.24906283617019653
         }
       ]
     },
@@ -1392,7 +1393,7 @@
       "question": "What does re-uploading a document create for FAISS?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.458,
+      "latency_ms": 0.994,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1402,15 +1403,15 @@
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-1",
-          "page": 2,
-          "score": 0.24785906076431274
-        },
-        {
-          "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
           "page": 1,
           "score": 0.24641606211662292
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-1",
+          "page": 2,
+          "score": 0.24785906076431274
         },
         {
           "filename": "conversational_rag.pdf",
@@ -1419,10 +1420,10 @@
           "score": 0.23922301828861237
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
           "page": 2,
-          "score": 0.22214683890342712
+          "score": 0.16987185180187225
         }
       ]
     },
@@ -1431,7 +1432,7 @@
       "question": "Which chunks does retrieval refuse to mix with a mismatched document_id?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.513,
+      "latency_ms": 1.087,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1452,16 +1453,16 @@
           "score": 0.37279683351516724
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
           "page": 2,
-          "score": 0.32022354006767273
+          "score": 0.2818635106086731
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-2",
-          "page": 3,
-          "score": 0.30119845271110535
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.25174981355667114
         }
       ]
     },
@@ -1470,7 +1471,7 @@
       "question": "If FAISS persistence fails, can S3 chunks still be searched?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.481,
+      "latency_ms": 1.089,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1480,9 +1481,9 @@
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-0",
-          "page": 1,
-          "score": 0.2542719841003418
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.15236487984657288
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -1492,9 +1493,9 @@
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.15236487984657288
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.2542719841003418
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -1509,7 +1510,7 @@
       "question": "Why do unit tests build tiny two-dimensional indexes?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.46,
+      "latency_ms": 0.996,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1518,22 +1519,22 @@
           "score": 0.2338021993637085
         },
         {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.09867388010025024
+        },
+        {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
           "page": 1,
           "score": 0.11161257326602936
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.10364186018705368
-        },
-        {
           "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.09867388010025024
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.06273628026247025
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -1548,19 +1549,13 @@
       "question": "Which pipeline path indexes the sample eval corpus?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.454,
+      "latency_ms": 1.0,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-2",
           "page": 3,
           "score": 0.3063811659812927
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.30201414227485657
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -1570,15 +1565,21 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.1957884579896927
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.30201414227485657
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.1833648681640625
+          "chunk_id": "faiss_indexing-1",
+          "page": 2,
+          "score": 0.17178195714950562
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.17910932004451752
         }
       ]
     },
@@ -1587,7 +1588,7 @@
       "question": "Which PDF header must an upload start with?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.453,
+      "latency_ms": 1.0,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1609,15 +1610,15 @@
         },
         {
           "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.13011883199214935
+        },
+        {
+          "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-0",
           "page": 1,
           "score": 0.1521521508693695
-        },
-        {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-0",
-          "page": 1,
-          "score": 0.14806526899337769
         }
       ]
     },
@@ -1626,7 +1627,7 @@
       "question": "What encoding and header requirements apply to CSV uploads?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.482,
+      "latency_ms": 1.019,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1647,16 +1648,16 @@
           "score": 0.1964651495218277
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-3",
-          "page": 4,
-          "score": 0.15306106209754944
-        },
-        {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-3",
           "page": 4,
           "score": 0.14556418359279633
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.11940662562847137
         }
       ]
     },
@@ -1665,7 +1666,7 @@
       "question": "What is the default maximum upload size, and which setting controls it?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.511,
+      "latency_ms": 1.055,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1674,16 +1675,10 @@
           "score": 0.38739556074142456
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-3",
           "page": 4,
-          "score": 0.35243523120880127
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.3425641655921936
+          "score": 0.27940496802330017
         },
         {
           "filename": "conversational_rag.pdf",
@@ -1692,10 +1687,16 @@
           "score": 0.2923874855041504
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-0",
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.3425641655921936
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-0",
           "page": 1,
-          "score": 0.2846182584762573
+          "score": 0.2707284092903137
         }
       ]
     },
@@ -1704,7 +1705,7 @@
       "question": "How are employee CSV rows prepared before chunking?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.456,
+      "latency_ms": 0.988,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1714,27 +1715,27 @@
         },
         {
           "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-0",
+          "page": 1,
+          "score": 0.18202795088291168
+        },
+        {
+          "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-2",
           "page": 3,
           "score": 0.18855004012584686
         },
         {
           "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-0",
-          "page": 1,
-          "score": 0.18202795088291168
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.1092384085059166
         },
         {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-1",
           "page": 2,
           "score": 0.16444942355155945
-        },
-        {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-0",
-          "page": 1,
-          "score": 0.13600866496562958
         }
       ]
     },
@@ -1743,7 +1744,7 @@
       "question": "When does an invalid CSV column count raise an error?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.465,
+      "latency_ms": 1.016,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1770,10 +1771,10 @@
           "score": 0.08667143434286118
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-2",
-          "page": 3,
-          "score": 0.07385153323411942
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.06995194405317307
         }
       ]
     },
@@ -1782,7 +1783,7 @@
       "question": "Which encryption is used for original PDFs when no KMS key is set?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.514,
+      "latency_ms": 1.056,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1797,22 +1798,22 @@
           "score": 0.3053826689720154
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.2848953604698181
-        },
-        {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
           "page": 1,
           "score": 0.2646715044975281
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.25939011573791504
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.22294272482395172
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-1",
+          "page": 2,
+          "score": 0.2848953604698181
         }
       ]
     },
@@ -1821,7 +1822,7 @@
       "question": "What does S3_KMS_KEY_ID change about uploads?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.451,
+      "latency_ms": 0.998,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1830,10 +1831,10 @@
           "score": 0.25863873958587646
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-2",
-          "page": 3,
-          "score": 0.1462029367685318
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.13059215247631073
         },
         {
           "filename": "ingestion_storage.pdf",
@@ -1849,9 +1850,9 @@
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.13059215247631073
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.09525543451309204
         }
       ]
     },
@@ -1860,8 +1861,14 @@
       "question": "Whose files appear in the document listing?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.438,
+      "latency_ms": 0.985,
       "retrieved": [
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.30778318643569946
+        },
         {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-1",
@@ -1869,16 +1876,10 @@
           "score": 0.36386990547180176
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.3485843539237976
-        },
-        {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
-          "page": 2,
-          "score": 0.30778318643569946
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-3",
+          "page": 4,
+          "score": 0.2792855501174927
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -1887,10 +1888,10 @@
           "score": 0.28569748997688293
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
           "page": 4,
-          "score": 0.2792855501174927
+          "score": 0.266471266746521
         }
       ]
     },
@@ -1899,7 +1900,7 @@
       "question": "What happens if a selected document belongs to another organization?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.5,
+      "latency_ms": 1.051,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1908,10 +1909,10 @@
           "score": 0.3309115171432495
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-1",
-          "page": 2,
-          "score": 0.2926546037197113
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.20152434706687927
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -1920,16 +1921,16 @@
           "score": 0.2580452859401703
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-1",
           "page": 2,
-          "score": 0.22129780054092407
+          "score": 0.2926546037197113
         },
         {
           "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-3",
-          "page": 4,
-          "score": 0.21660466492176056
+          "chunk_id": "rag_pipeline-0",
+          "page": 1,
+          "score": 0.1651601791381836
         }
       ]
     },
@@ -1937,8 +1938,8 @@
       "id": "Q050",
       "question": "What does GET / report about the backend?",
       "recall_at_3": false,
-      "recall_at_5": false,
-      "latency_ms": 0.437,
+      "recall_at_5": true,
+      "latency_ms": 0.963,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -1947,10 +1948,10 @@
           "score": 0.2856839597225189
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.23922306299209595
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-3",
+          "page": 4,
+          "score": 0.21316391229629517
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -1960,15 +1961,15 @@
         },
         {
           "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-3",
-          "page": 4,
-          "score": 0.21316391229629517
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.16803717613220215
         },
         {
           "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.20259764790534973
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.23922306299209595
         }
       ]
     },
@@ -1977,7 +1978,7 @@
       "question": "How many messages can a conversation record keep?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.452,
+      "latency_ms": 0.989,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1986,16 +1987,16 @@
           "score": 0.26836439967155457
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.2335691601037979
-        },
-        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-3",
           "page": 4,
           "score": 0.21792444586753845
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-1",
+          "page": 2,
+          "score": 0.2335691601037979
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -2004,10 +2005,10 @@
           "score": 0.19105976819992065
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.1877867877483368
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-3",
+          "page": 4,
+          "score": 0.16338250041007996
         }
       ]
     },
@@ -2016,7 +2017,7 @@
       "question": "Which settings limit chat history sent to the model?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.495,
+      "latency_ms": 0.995,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2031,10 +2032,10 @@
           "score": 0.2966495156288147
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
           "page": 3,
-          "score": 0.2565075755119324
+          "score": 0.22180280089378357
         },
         {
           "filename": "evaluation_metrics.pdf",
@@ -2043,25 +2044,25 @@
           "score": 0.22690218687057495
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-3",
-          "page": 4,
-          "score": 0.22501221299171448
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.2565075755119324
         }
       ]
     },
     {
       "id": "Q053",
       "question": "How are session identifiers derived from MongoDB?",
-      "recall_at_3": false,
+      "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.455,
+      "latency_ms": 0.995,
       "retrieved": [
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-1",
-          "page": 2,
-          "score": 0.1794387400150299
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-2",
+          "page": 3,
+          "score": 0.16343672573566437
         },
         {
           "filename": "conversational_rag.pdf",
@@ -2070,22 +2071,22 @@
           "score": 0.1778038740158081
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.16709944605827332
-        },
-        {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-2",
-          "page": 3,
-          "score": 0.16343672573566437
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.1188955008983612
         },
         {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
           "page": 1,
           "score": 0.12482637912034988
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.16709944605827332
         }
       ]
     },
@@ -2094,13 +2095,19 @@
       "question": "What extra header do cookie-authenticated writes require?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.474,
+      "latency_ms": 1.01,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-2",
           "page": 3,
           "score": 0.25000256299972534
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-0",
+          "page": 1,
+          "score": 0.13629859685897827
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -2110,21 +2117,15 @@
         },
         {
           "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.13629859685897827
-        },
-        {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-3",
+          "chunk_id": "ingestion_storage-3",
           "page": 4,
-          "score": 0.09308762848377228
+          "score": 0.06989546120166779
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.09184624999761581
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-1",
+          "page": 2,
+          "score": 0.0730939581990242
         }
       ]
     },
@@ -2133,19 +2134,13 @@
       "question": "How much entropy must a JWT secret contain?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.435,
+      "latency_ms": 1.038,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-2",
           "page": 3,
           "score": 0.18546712398529053
-        },
-        {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
-          "page": 2,
-          "score": 0.16912922263145447
         },
         {
           "filename": "evaluation_metrics.pdf",
@@ -2160,10 +2155,16 @@
           "score": 0.15714849531650543
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.15597416460514069
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.16912922263145447
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-3",
+          "page": 4,
+          "score": 0.14426641166210175
         }
       ]
     },
@@ -2172,19 +2173,13 @@
       "question": "When is the in-memory Mongo fallback used?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.435,
+      "latency_ms": 1.048,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-3",
           "page": 4,
           "score": 0.5199702382087708
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.4434657096862793
         },
         {
           "filename": "conversational_rag.pdf",
@@ -2194,15 +2189,21 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-3",
+          "page": 4,
+          "score": 0.3382624685764313
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-0",
           "page": 1,
           "score": 0.3963114619255066
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.37101924419403076
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-1",
+          "page": 2,
+          "score": 0.4434657096862793
         }
       ]
     },
@@ -2211,7 +2212,7 @@
       "question": "What does production require before conversation storage can start?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.49,
+      "latency_ms": 1.088,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2232,16 +2233,16 @@
           "score": 0.18512457609176636
         },
         {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.1354309618473053
+        },
+        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-3",
           "page": 4,
           "score": 0.17110446095466614
-        },
-        {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-3",
-          "page": 4,
-          "score": 0.16524314880371094
         }
       ]
     },
@@ -2250,7 +2251,7 @@
       "question": "Where does local object storage write documents and embeddings?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.52,
+      "latency_ms": 1.038,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2265,22 +2266,22 @@
           "score": 0.24042201042175293
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.2022969126701355
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-3",
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
           "page": 4,
-          "score": 0.19566193222999573
+          "score": 0.1437751203775406
         },
         {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-0",
           "page": 1,
           "score": 0.17505916953086853
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-0",
+          "page": 1,
+          "score": 0.2022969126701355
         }
       ]
     },
@@ -2289,7 +2290,7 @@
       "question": "Which port does Docker Compose publish for the FastAPI backend?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.496,
+      "latency_ms": 1.026,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2299,15 +2300,15 @@
         },
         {
           "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.23812514543533325
-        },
-        {
-          "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-3",
           "page": 4,
           "score": 0.2279393970966339
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.23812514543533325
         },
         {
           "filename": "evaluation_metrics.pdf",
@@ -2316,10 +2317,10 @@
           "score": 0.2188630998134613
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-2",
-          "page": 3,
-          "score": 0.21277925372123718
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.2113712877035141
         }
       ]
     },
@@ -2328,7 +2329,7 @@
       "question": "Which API URL does the Angular development server call?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.467,
+      "latency_ms": 1.025,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2337,28 +2338,28 @@
           "score": 0.3311217427253723
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.213621586561203
-        },
-        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-3",
           "page": 4,
           "score": 0.20480039715766907
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-3",
-          "page": 4,
-          "score": 0.16855087876319885
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.213621586561203
         },
         {
           "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
+          "chunk_id": "evaluation_metrics-1",
+          "page": 2,
+          "score": 0.1611810028553009
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-0",
           "page": 1,
-          "score": 0.1617518961429596
+          "score": 0.11288321763277054
         }
       ]
     },
@@ -2367,7 +2368,7 @@
       "question": "Which LangGraph node starts every document question?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.46,
+      "latency_ms": 1.009,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -2382,12 +2383,6 @@
           "score": 0.25206446647644043
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-0",
-          "page": 1,
-          "score": 0.18669255077838898
-        },
-        {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-1",
           "page": 2,
@@ -2398,6 +2393,12 @@
           "chunk_id": "ingestion_storage-1",
           "page": 2,
           "score": 0.1497195065021515
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-0",
+          "page": 1,
+          "score": 0.18669255077838898
         }
       ]
     },
@@ -2406,19 +2407,13 @@
       "question": "What decision does contextualize_query make for the current turn?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.493,
+      "latency_ms": 1.031,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-0",
           "page": 1,
           "score": 0.4813106060028076
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.28579962253570557
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -2428,15 +2423,21 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.21545986831188202
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.28579962253570557
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.21407383680343628
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.16374488174915314
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-3",
+          "page": 4,
+          "score": 0.16794314980506897
         }
       ]
     },
@@ -2445,7 +2446,7 @@
       "question": "Which small-talk turns can skip FAISS retrieval?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.452,
+      "latency_ms": 0.994,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2484,7 +2485,7 @@
       "question": "What does the retrieve node do with the standalone query?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.469,
+      "latency_ms": 1.024,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2505,16 +2506,16 @@
           "score": 0.42752403020858765
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.376664400100708
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.3393179476261139
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.3545781075954437
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.2593209743499756
         }
       ]
     },
@@ -2523,7 +2524,7 @@
       "question": "What does grade_documents mark on each chunk?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.438,
+      "latency_ms": 0.975,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -2544,16 +2545,16 @@
           "score": 0.1666123867034912
         },
         {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-2",
+          "page": 3,
+          "score": 0.13717548549175262
+        },
+        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-3",
           "page": 4,
           "score": 0.15878817439079285
-        },
-        {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-1",
-          "page": 2,
-          "score": 0.14339107275009155
         }
       ]
     },
@@ -2562,7 +2563,7 @@
       "question": "Where does decide_to_generate send relevant results?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.468,
+      "latency_ms": 1.015,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2571,28 +2572,28 @@
           "score": 0.4166930317878723
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.14295358955860138
-        },
-        {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-0",
           "page": 1,
           "score": 0.1319705992937088
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
           "page": 3,
-          "score": 0.12065757811069489
+          "score": 0.14295358955860138
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-3",
-          "page": 4,
-          "score": 0.10959593951702118
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-1",
+          "page": 2,
+          "score": 0.10742666572332382
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-2",
+          "page": 3,
+          "score": 0.10133187472820282
         }
       ]
     },
@@ -2601,7 +2602,7 @@
       "question": "Where does decide_to_generate route when no chunk passes grading?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.521,
+      "latency_ms": 1.04,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2629,9 +2630,9 @@
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.14886826276779175
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.1347799450159073
         }
       ]
     },
@@ -2640,7 +2641,7 @@
       "question": "What does rewrite_query increment before returning to retrieve?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.486,
+      "latency_ms": 1.047,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2679,7 +2680,7 @@
       "question": "What answer does generate return after max_rewrites failed grades?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.602,
+      "latency_ms": 1.041,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2694,10 +2695,10 @@
           "score": 0.30581510066986084
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-0",
-          "page": 1,
-          "score": 0.22674663364887238
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-2",
+          "page": 3,
+          "score": 0.1590142548084259
         },
         {
           "filename": "ingestion_storage.pdf",
@@ -2706,10 +2707,10 @@
           "score": 0.17526225745677948
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.16516265273094177
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-2",
+          "page": 3,
+          "score": 0.14599116146564484
         }
       ]
     },
@@ -2717,8 +2718,8 @@
       "id": "Q070",
       "question": "Which state fields stay on every hop of the TypedDict?",
       "recall_at_3": false,
-      "recall_at_5": false,
-      "latency_ms": 0.528,
+      "recall_at_5": true,
+      "latency_ms": 1.004,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -2727,28 +2728,28 @@
           "score": 0.2865025997161865
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.255876362323761
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.24394860863685608
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.2382798194885254
-        },
-        {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-0",
           "page": 1,
           "score": 0.23183073103427887
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-3",
+          "page": 4,
+          "score": 0.21729187667369843
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-1",
+          "page": 2,
+          "score": 0.18452206254005432
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.255876362323761
         }
       ]
     },
@@ -2757,7 +2758,7 @@
       "question": "What does offline grading use instead of an LLM judge?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.485,
+      "latency_ms": 1.0,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2773,15 +2774,15 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.11217212677001953
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-1",
           "page": 2,
           "score": 0.10951285064220428
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.11217212677001953
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -2796,7 +2797,7 @@
       "question": "Which retrieval score makes the fallback grader treat a chunk as relevant?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.526,
+      "latency_ms": 1.091,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2805,10 +2806,10 @@
           "score": 0.4696456789970398
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.3580249845981598
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.34457308053970337
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -2817,16 +2818,16 @@
           "score": 0.3492009937763214
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-3",
-          "page": 4,
-          "score": 0.34457308053970337
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-1",
+          "page": 2,
+          "score": 0.3580249845981598
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.33042505383491516
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.2842547595500946
         }
       ]
     },
@@ -2835,7 +2836,7 @@
       "question": "When is LLM grading used?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.4,
+      "latency_ms": 0.912,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2856,16 +2857,16 @@
           "score": 0.2907331883907318
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-3",
           "page": 4,
-          "score": 0.27743470668792725
+          "score": 0.1816270500421524
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-1",
           "page": 2,
-          "score": 0.26650914549827576
+          "score": 0.17956742644309998
         }
       ]
     },
@@ -2874,14 +2875,8 @@
       "question": "What does the generate node attach after writing the answer?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.514,
+      "latency_ms": 1.034,
       "retrieved": [
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.42082133889198303
-        },
         {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-2",
@@ -2889,10 +2884,10 @@
           "score": 0.3883511424064636
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
           "page": 3,
-          "score": 0.38560977578163147
+          "score": 0.42082133889198303
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -2901,10 +2896,16 @@
           "score": 0.36829710006713867
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
           "page": 1,
-          "score": 0.34573328495025635
+          "score": 0.3392009139060974
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.3252642750740051
         }
       ]
     },
@@ -2913,13 +2914,13 @@
       "question": "What does the lightweight grounding check look for?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.459,
+      "latency_ms": 0.996,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.2766345143318176
+          "chunk_id": "conversational_rag-2",
+          "page": 3,
+          "score": 0.24795950949192047
         },
         {
           "filename": "evaluation_metrics.pdf",
@@ -2929,21 +2930,21 @@
         },
         {
           "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-2",
-          "page": 3,
-          "score": 0.24795950949192047
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.2766345143318176
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.1661917269229889
         },
         {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-3",
           "page": 4,
           "score": 0.23605000972747803
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.20781861245632172
         }
       ]
     },
@@ -2952,7 +2953,7 @@
       "question": "Are MongoDB conversation history and the LangGraph checkpointer stored together?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.525,
+      "latency_ms": 1.091,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2973,16 +2974,16 @@
           "score": 0.31124645471572876
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.3086210787296295
-        },
-        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-3",
           "page": 4,
           "score": 0.2842205762863159
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.25789782404899597
         }
       ]
     },
@@ -2991,19 +2992,13 @@
       "question": "Which identifier is reused as the checkpointer thread_id?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.496,
+      "latency_ms": 1.073,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-3",
           "page": 4,
           "score": 0.43776777386665344
-        },
-        {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-2",
-          "page": 3,
-          "score": 0.3332785367965698
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -3018,10 +3013,16 @@
           "score": 0.28264251351356506
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.2779902219772339
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-2",
+          "page": 3,
+          "score": 0.3332785367965698
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.2746182978153229
         }
       ]
     },
@@ -3030,7 +3031,7 @@
       "question": "How is SQLite checkpointing enabled?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.461,
+      "latency_ms": 0.947,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3045,22 +3046,22 @@
           "score": 0.22512078285217285
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.20848733186721802
-        },
-        {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-1",
           "page": 2,
           "score": 0.20754429697990417
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.20848733186721802
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-3",
           "page": 4,
-          "score": 0.18748703598976135
+          "score": 0.10818614810705185
         }
       ]
     },
@@ -3069,7 +3070,7 @@
       "question": "What extra object does the FastAPI response include without dropping older source fields?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.564,
+      "latency_ms": 1.097,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3090,16 +3091,16 @@
           "score": 0.2366001307964325
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
-          "page": 2,
-          "score": 0.1723473072052002
-        },
-        {
           "filename": "ingestion_storage.pdf",
           "chunk_id": "ingestion_storage-2",
           "page": 3,
           "score": 0.16199183464050293
+        },
+        {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.1723473072052002
         }
       ]
     },
@@ -3108,7 +3109,7 @@
       "question": "Whose session history can a follow-up question reuse?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.583,
+      "latency_ms": 1.043,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3135,10 +3136,10 @@
           "score": 0.18759414553642273
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.18578816950321198
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.1030186340212822
         }
       ]
     },
@@ -3147,7 +3148,7 @@
       "question": "How many questions are in the offline eval set?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.687,
+      "latency_ms": 0.991,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3169,15 +3170,15 @@
         },
         {
           "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.20707100629806519
+        },
+        {
+          "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-2",
           "page": 3,
           "score": 0.2619333267211914
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.23336198925971985
         }
       ]
     },
@@ -3186,8 +3187,20 @@
       "question": "When does Recall@5 count a hit?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.441,
+      "latency_ms": 0.937,
       "retrieved": [
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.27660995721817017
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-1",
+          "page": 2,
+          "score": 0.22666600346565247
+        },
         {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-1",
@@ -3201,22 +3214,10 @@
           "score": 0.294808030128479
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.27660995721817017
-        },
-        {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-3",
           "page": 4,
           "score": 0.23506885766983032
-        },
-        {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-1",
-          "page": 2,
-          "score": 0.22666600346565247
         }
       ]
     },
@@ -3225,7 +3226,7 @@
       "question": "How does Recall@3 differ from Recall@5?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.431,
+      "latency_ms": 0.973,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3252,10 +3253,10 @@
           "score": 0.06675206124782562
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-3",
-          "page": 4,
-          "score": 0.04656406491994858
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.02873215079307556
         }
       ]
     },
@@ -3264,7 +3265,7 @@
       "question": "How is p50 retrieval latency computed?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.422,
+      "latency_ms": 0.968,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3273,22 +3274,22 @@
           "score": 0.37801483273506165
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-2",
-          "page": 3,
-          "score": 0.33217108249664307
-        },
-        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-1",
           "page": 2,
           "score": 0.3141171634197235
         },
         {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-2",
+          "page": 3,
+          "score": 0.33217108249664307
+        },
+        {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.28582075238227844
+          "chunk_id": "faiss_indexing-1",
+          "page": 2,
+          "score": 0.23731599748134613
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -3303,7 +3304,7 @@
       "question": "Which percentile method is used for p95 retrieval latency?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.598,
+      "latency_ms": 1.06,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3331,9 +3332,9 @@
         },
         {
           "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.2647084593772888
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.20186352729797363
         }
       ]
     },
@@ -3342,25 +3343,13 @@
       "question": "Where does the eval runner write measured retrieval numbers?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.645,
+      "latency_ms": 1.041,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-1",
           "page": 2,
           "score": 0.36449167132377625
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.34278565645217896
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.3021741211414337
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -3370,9 +3359,21 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.3021741211414337
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-3",
           "page": 4,
           "score": 0.24885497987270355
+        },
+        {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.34278565645217896
         }
       ]
     },
@@ -3381,7 +3382,7 @@
       "question": "When is RAGAS faithfulness recorded as not measured?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.492,
+      "latency_ms": 0.997,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3396,22 +3397,22 @@
           "score": 0.35137003660202026
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.3192054033279419
-        },
-        {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-2",
           "page": 3,
           "score": 0.3038143515586853
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.27455735206604004
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.3192054033279419
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-2",
+          "page": 3,
+          "score": 0.22517749667167664
         }
       ]
     },
@@ -3420,7 +3421,7 @@
       "question": "What exact reason string is stored for unmeasured faithfulness?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.526,
+      "latency_ms": 1.007,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3429,16 +3430,16 @@
           "score": 0.2779850363731384
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
-          "page": 2,
-          "score": 0.23708759248256683
-        },
-        {
           "filename": "faiss_indexing.pdf",
           "chunk_id": "faiss_indexing-0",
           "page": 1,
           "score": 0.18236103653907776
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-1",
+          "page": 2,
+          "score": 0.23708759248256683
         },
         {
           "filename": "conversational_rag.pdf",
@@ -3447,10 +3448,10 @@
           "score": 0.18208017945289612
         },
         {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.17607277631759644
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
+          "page": 4,
+          "score": 0.1709444224834442
         }
       ]
     },
@@ -3459,7 +3460,7 @@
       "question": "When is end-to-end LLM answer latency left unmeasured?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.483,
+      "latency_ms": 0.989,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3480,16 +3481,16 @@
           "score": 0.22655834257602692
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
-          "page": 2,
-          "score": 0.19813069701194763
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.17101463675498962
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
           "page": 1,
-          "score": 0.171188086271286
+          "score": 0.14723272621631622
         }
       ]
     },
@@ -3498,7 +3499,7 @@
       "question": "Why does the 100-question run use local hashing embeddings?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.485,
+      "latency_ms": 1.02,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -3525,10 +3526,10 @@
           "score": 0.2629687488079071
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.25527721643447876
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-2",
+          "page": 3,
+          "score": 0.2551954388618469
         }
       ]
     },
@@ -3537,7 +3538,7 @@
       "question": "Are gold snippets copied from the sample PDF sentences or paraphrased?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.54,
+      "latency_ms": 1.086,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3558,16 +3559,16 @@
           "score": 0.20303383469581604
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.1823691725730896
-        },
-        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-2",
           "page": 3,
           "score": 0.18105074763298035
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-0",
+          "page": 1,
+          "score": 0.17854580283164978
         }
       ]
     },
@@ -3576,7 +3577,7 @@
       "question": "Which functions index sample_docs for the eval?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.473,
+      "latency_ms": 0.989,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3585,16 +3586,16 @@
           "score": 0.3308427929878235
         },
         {
-          "filename": "conversational_rag.pdf",
-          "chunk_id": "conversational_rag-0",
-          "page": 1,
-          "score": 0.26836007833480835
-        },
-        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-0",
           "page": 1,
           "score": 0.25711196660995483
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.26836007833480835
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -3603,10 +3604,10 @@
           "score": 0.24918635189533234
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-3",
           "page": 4,
-          "score": 0.20667622983455658
+          "score": 0.14694303274154663
         }
       ]
     },
@@ -3615,7 +3616,7 @@
       "question": "What source location does each question name?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.445,
+      "latency_ms": 0.962,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3624,37 +3625,37 @@
           "score": 0.16622385382652283
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-3",
-          "page": 4,
-          "score": 0.1023208349943161
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.10156353563070297
-        },
-        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-0",
           "page": 1,
           "score": 0.08179895579814911
         },
         {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-3",
+          "page": 4,
+          "score": 0.06657586246728897
+        },
+        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-1",
           "page": 2,
           "score": 0.08041118085384369
+        },
+        {
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-0",
+          "page": 1,
+          "score": 0.04067116230726242
         }
       ]
     },
     {
       "id": "Q094",
       "question": "When is a retrieval miss recorded?",
-      "recall_at_3": false,
-      "recall_at_5": false,
-      "latency_ms": 0.412,
+      "recall_at_3": true,
+      "recall_at_5": true,
+      "latency_ms": 0.955,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3669,22 +3670,22 @@
           "score": 0.5189610123634338
         },
         {
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.45777449011802673
+        },
+        {
           "filename": "rag_pipeline.pdf",
           "chunk_id": "rag_pipeline-2",
           "page": 3,
           "score": 0.5087293386459351
         },
         {
-          "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-3",
-          "page": 4,
-          "score": 0.477189302444458
-        },
-        {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-1",
-          "page": 2,
-          "score": 0.4771840274333954
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.46055442094802856
         }
       ]
     },
@@ -3693,7 +3694,7 @@
       "question": "When does the harness fail because of dataset size?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.463,
+      "latency_ms": 1.0,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3708,10 +3709,10 @@
           "score": 0.3432314395904541
         },
         {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-3",
-          "page": 4,
-          "score": 0.27166053652763367
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-0",
+          "page": 1,
+          "score": 0.19387993216514587
         },
         {
           "filename": "faiss_indexing.pdf",
@@ -3720,10 +3721,10 @@
           "score": 0.20116356015205383
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.19387993216514587
+          "filename": "evaluation_metrics.pdf",
+          "chunk_id": "evaluation_metrics-3",
+          "page": 4,
+          "score": 0.27166053652763367
         }
       ]
     },
@@ -3732,7 +3733,7 @@
       "question": "Which behaviors does pytest cover for this RAG stack?",
       "recall_at_3": false,
       "recall_at_5": false,
-      "latency_ms": 0.48,
+      "latency_ms": 1.026,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3747,12 +3748,6 @@
           "score": 0.11690935492515564
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.11651059985160828
-        },
-        {
           "filename": "conversational_rag.pdf",
           "chunk_id": "conversational_rag-2",
           "page": 3,
@@ -3760,9 +3755,15 @@
         },
         {
           "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-2",
-          "page": 3,
-          "score": 0.07338061928749084
+          "chunk_id": "rag_pipeline-3",
+          "page": 4,
+          "score": 0.06752245128154755
+        },
+        {
+          "filename": "faiss_indexing.pdf",
+          "chunk_id": "faiss_indexing-0",
+          "page": 1,
+          "score": 0.0562124028801918
         }
       ]
     },
@@ -3771,19 +3772,13 @@
       "question": "What does the rewrite-loop test force on the first grade?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.509,
+      "latency_ms": 1.048,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-3",
           "page": 4,
           "score": 0.47939780354499817
-        },
-        {
-          "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-2",
-          "page": 3,
-          "score": 0.4345126450061798
         },
         {
           "filename": "rag_pipeline.pdf",
@@ -3793,15 +3788,21 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-0",
-          "page": 1,
-          "score": 0.35881561040878296
+          "chunk_id": "evaluation_metrics-2",
+          "page": 3,
+          "score": 0.4345126450061798
+        },
+        {
+          "filename": "ingestion_storage.pdf",
+          "chunk_id": "ingestion_storage-3",
+          "page": 4,
+          "score": 0.2645067274570465
         },
         {
           "filename": "faiss_indexing.pdf",
-          "chunk_id": "faiss_indexing-2",
-          "page": 3,
-          "score": 0.3192625641822815
+          "chunk_id": "faiss_indexing-1",
+          "page": 2,
+          "score": 0.25860267877578735
         }
       ]
     },
@@ -3810,7 +3811,7 @@
       "question": "Which storage backends do FastAPI endpoint tests use instead of live AWS?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.516,
+      "latency_ms": 1.048,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3825,10 +3826,10 @@
           "score": 0.19599071145057678
         },
         {
-          "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.14221137762069702
+          "filename": "conversational_rag.pdf",
+          "chunk_id": "conversational_rag-2",
+          "page": 3,
+          "score": 0.10315370559692383
         },
         {
           "filename": "ingestion_storage.pdf",
@@ -3838,9 +3839,9 @@
         },
         {
           "filename": "evaluation_metrics.pdf",
-          "chunk_id": "evaluation_metrics-1",
-          "page": 2,
-          "score": 0.10506516695022583
+          "chunk_id": "evaluation_metrics-0",
+          "page": 1,
+          "score": 0.09978365898132324
         }
       ]
     },
@@ -3849,7 +3850,7 @@
       "question": "What must the README Recall@5 number match?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.436,
+      "latency_ms": 0.981,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3888,7 +3889,7 @@
       "question": "Where do the historical live Bedrock evaluation files remain?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.482,
+      "latency_ms": 1.085,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3903,6 +3904,12 @@
           "score": 0.3038727045059204
         },
         {
+          "filename": "rag_pipeline.pdf",
+          "chunk_id": "rag_pipeline-1",
+          "page": 2,
+          "score": 0.2054419070482254
+        },
+        {
           "filename": "evaluation_metrics.pdf",
           "chunk_id": "evaluation_metrics-0",
           "page": 1,
@@ -3910,15 +3917,9 @@
         },
         {
           "filename": "ingestion_storage.pdf",
-          "chunk_id": "ingestion_storage-0",
-          "page": 1,
-          "score": 0.2166643589735031
-        },
-        {
-          "filename": "rag_pipeline.pdf",
-          "chunk_id": "rag_pipeline-1",
+          "chunk_id": "ingestion_storage-1",
           "page": 2,
-          "score": 0.2054419070482254
+          "score": 0.15855377912521362
         }
       ]
     }

@@ -2,9 +2,9 @@
 
 Flow:
     START → contextualize_query
-         → retrieve → grade_documents
-         → generate                  if graded chunks pass
-         → rewrite_query → retrieve  otherwise, up to max_rewrites
+         → retrieve → rerank → grade_documents
+         → generate                       if graded chunks pass
+         → rewrite_query → retrieve       otherwise, up to max_rewrites
          → END
 """
 
@@ -20,6 +20,7 @@ from rag_graph.nodes import (
     contextualize_query,
     generate,
     grade_documents,
+    rerank,
     retrieve,
     rewrite_query,
 )
@@ -33,6 +34,7 @@ def build_rag_graph(checkpointer=None):
     builder = StateGraph(RAGState)
     builder.add_node("contextualize_query", contextualize_query)
     builder.add_node("retrieve", retrieve)
+    builder.add_node("rerank", rerank)
     builder.add_node("grade_documents", grade_documents)
     builder.add_node("rewrite_query", rewrite_query)
     builder.add_node("generate", generate)
@@ -43,7 +45,8 @@ def build_rag_graph(checkpointer=None):
         route_after_contextualize,
         {"retrieve": "retrieve", "generate": "generate"},
     )
-    builder.add_edge("retrieve", "grade_documents")
+    builder.add_edge("retrieve", "rerank")
+    builder.add_edge("rerank", "grade_documents")
     builder.add_conditional_edges(
         "grade_documents",
         decide_to_generate,
@@ -89,12 +92,16 @@ def run_rag_graph(
             else os.getenv("MAX_QUERY_REWRITES", "2")
         ),
         "trace": [],
+        "timings_ms": {},
+        "stage_timings": [],
     }
     final_state = graph.invoke(
         initial,
         config={"configurable": {"thread_id": thread_id}},
     )
     sources = final_state.get("sources") or []
+    timings = final_state.get("timings_ms") or {}
+    total_latency_ms = round(sum(float(value) for value in timings.values()), 3)
     return {
         "answer": final_state.get("answer") or "",
         "sources": sources,
@@ -103,10 +110,17 @@ def run_rag_graph(
             "nodes": final_state.get("trace") or [],
             "rewrite_count": int(final_state.get("rewrite_count") or 0),
             "retrieved_count": int(final_state.get("retrieved_count") or 0),
+            "reranked_count": int(final_state.get("reranked_count") or 0),
             "graded_count": int(final_state.get("graded_count") or 0),
             "relevant_count": int(final_state.get("relevant_count") or 0),
             "standalone_query": final_state.get("standalone_query") or question,
             "grounding_ok": bool(final_state.get("grounding_ok", True)),
             "thread_id": thread_id,
+            "retrieval_mode": final_state.get("retrieval_mode"),
+            "rerank_backend": final_state.get("rerank_backend"),
+            "query_rewrite_backend": final_state.get("query_rewrite_backend"),
+            "timings_ms": timings,
+            "stage_timings": final_state.get("stage_timings") or [],
+            "total_latency_ms": total_latency_ms,
         },
     }

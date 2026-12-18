@@ -14,21 +14,31 @@ export interface ChatResponse {
   citations?: Source[];
   session_id?: string;
   conversation_id?: string;
-  graph_trace?: {
-    nodes?: string[];
-    rewrite_count?: number;
-    retrieved_count?: number;
-    graded_count?: number;
-    relevant_count?: number;
-    standalone_query?: string;
-    grounding_ok?: boolean;
-    thread_id?: string;
-  };
+  graph_trace?: GraphTrace;
+}
+
+export interface GraphTrace {
+  nodes?: string[];
+  rewrite_count?: number;
+  retrieved_count?: number;
+  reranked_count?: number;
+  graded_count?: number;
+  relevant_count?: number;
+  standalone_query?: string;
+  grounding_ok?: boolean;
+  thread_id?: string;
+  retrieval_mode?: string;
+  rerank_backend?: string;
+  query_rewrite_backend?: string;
+  timings_ms?: Record<string, number>;
+  stage_timings?: { node: string; ms: number }[];
+  total_latency_ms?: number;
 }
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   sources?: Source[];
+  graphTrace?: GraphTrace;
   timestamp?: Date | string;
 }

@@ -36,6 +36,7 @@ from services.document_access_service import (
     register_document,
 )
 from services.document_service import InvalidDocumentError, process_document
+from services.embedding_service import EmbeddingRateLimitError
 from services.employee_aggregation_service import (
     aggregate_employee_records,
     is_employee_count_question,
@@ -414,6 +415,9 @@ async def upload_document(
             status_code=400,
             detail="The file is invalid or could not be parsed.",
         ) from None
+    except EmbeddingRateLimitError as exc:
+        logger.warning("Document upload throttled by Bedrock")
+        raise HTTPException(status_code=429, detail=str(exc)) from None
     except Exception as exc:
 
         logger.error("Document upload failed (%s)", type(exc).__name__)

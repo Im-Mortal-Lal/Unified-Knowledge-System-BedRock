@@ -8,8 +8,11 @@ so those paths do not need paid API keys.
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
+import random
 import re
+import time
 
 import numpy as np
 
@@ -17,6 +20,17 @@ import numpy as np
 AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 LOCAL_EMBEDDING_DIM = int(os.getenv("LOCAL_EMBEDDING_DIM", "384"))
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+_RATE_LIMIT_CODES = {
+    "ThrottlingException",
+    "TooManyRequestsException",
+    "Throttling",
+    "TooManyRequests",
+}
+logger = logging.getLogger(__name__)
+
+
+class EmbeddingRateLimitError(RuntimeError):
+    """Bedrock kept refusing embedding calls after the configured retries."""
 
 
 def _aws_credentials_available() -> bool:
@@ -70,20 +84,144 @@ class LocalEmbeddings:
         vector[bucket] += sign * weight
 
 
-class BedrockEmbeddingAdapter:
-    def __init__(self):
-        from langchain_aws import BedrockEmbeddings
+def bedrock_embed_max_retries() -> int:
+    try:
+        value = int(os.getenv("BEDROCK_EMBED_MAX_RETRIES", "5"))
+    except ValueError:
+        return 5
+    return max(0, value)
 
-        self._client = BedrockEmbeddings(
-            model_id=os.getenv("EMBEDDING_MODEL_ID", "amazon.titan-embed-text-v1"),
-            region_name=AWS_REGION,
+
+def bedrock_embed_base_delay() -> float:
+    try:
+        value = float(os.getenv("BEDROCK_EMBED_BASE_DELAY", "0.5"))
+    except ValueError:
+        return 0.5
+    return max(0.0, value)
+
+
+def bedrock_embed_pace_seconds() -> float:
+    """Pause between chunk calls so a multi-chunk PDF does not burst InvokeModel."""
+    try:
+        value = float(os.getenv("BEDROCK_EMBED_PACE_SECONDS", "0.2"))
+    except ValueError:
+        return 0.2
+    return max(0.0, value)
+
+
+def bedrock_embed_concurrency() -> int:
+    """Titan embed is one InvokeModel per chunk. Parallel calls trip the quota."""
+    try:
+        value = int(os.getenv("BEDROCK_EMBED_CONCURRENCY", "1"))
+    except ValueError:
+        value = 1
+    if value != 1:
+        logger.info(
+            "BEDROCK_EMBED_CONCURRENCY=%s is capped at 1 so PDF upload stays under the Bedrock quota",
+            value,
         )
+    return 1
+
+
+def bedrock_retry_config():
+    from botocore.config import Config
+
+    attempts = max(bedrock_embed_max_retries() + 1, 4)
+    return Config(
+        retries={"mode": "adaptive", "max_attempts": attempts},
+        connect_timeout=10,
+        read_timeout=60,
+    )
+
+
+def build_bedrock_runtime_client():
+    import boto3
+
+    return boto3.client(
+        "bedrock-runtime",
+        region_name=os.getenv("AWS_REGION", AWS_REGION),
+        config=bedrock_retry_config(),
+    )
+
+
+def _is_rate_limit(exc: BaseException) -> bool:
+    code = ""
+    response = getattr(exc, "response", None)
+    if isinstance(response, dict):
+        error = response.get("Error") or {}
+        if isinstance(error, dict):
+            code = str(error.get("Code") or "")
+    if {type(exc).__name__, code} & _RATE_LIMIT_CODES:
+        return True
+    text = str(exc)
+    return (
+        "ThrottlingException" in text
+        or "TooManyRequestsException" in text
+        or "Too many requests" in text
+    )
+
+
+def _backoff_delay(attempt: int) -> float:
+    base_delay = bedrock_embed_base_delay()
+    # attempt 0 is the first retry. Cap the wait so a long PDF cannot stall forever.
+    delay = min(20.0, base_delay * (2 ** attempt))
+    return delay + random.uniform(0, base_delay)
+
+
+def _call_with_backoff(operation):
+    """Retry one embedding call. Non-throttle errors propagate immediately."""
+    max_retries = bedrock_embed_max_retries()
+    last_error = None
+    for attempt in range(max_retries + 1):
+        try:
+            return operation()
+        except Exception as exc:
+            if not _is_rate_limit(exc):
+                raise
+            last_error = exc
+            if attempt >= max_retries:
+                break
+            delay = _backoff_delay(attempt)
+            logger.warning(
+                "Bedrock embedding throttled; retrying (attempt=%s, delay_seconds=%.2f)",
+                attempt + 1,
+                delay,
+            )
+            time.sleep(delay)
+    raise EmbeddingRateLimitError(
+        "Amazon Bedrock is rate limiting embedding requests. "
+        "The request was retried and is still throttled. Wait a moment and try again."
+    ) from last_error
+
+
+class BedrockEmbeddingAdapter:
+    def __init__(self, client=None):
+        if client is None:
+            from langchain_aws import BedrockEmbeddings
+
+            client = BedrockEmbeddings(
+                model_id=os.getenv("EMBEDDING_MODEL_ID", "amazon.titan-embed-text-v1"),
+                region_name=os.getenv("AWS_REGION", AWS_REGION),
+                client=build_bedrock_runtime_client(),
+            )
+        self._client = client
 
     def embed_query(self, text: str) -> list[float]:
-        return self._client.embed_query(text)
+        return _call_with_backoff(lambda: self._client.embed_query(text))
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return self._client.embed_documents(texts)
+        # One chunk at a time. Each call has its own backoff, and a short pause
+        # between chunks keeps a PDF upload under the InvokeModel quota.
+        bedrock_embed_concurrency()
+        vectors = []
+        pace = bedrock_embed_pace_seconds()
+        for index, text in enumerate(texts):
+            if index and pace > 0:
+                time.sleep(pace)
+            vectors.append(
+                _call_with_backoff(lambda text=text: self._client.embed_documents([text])[0])
+            )
+        return vectors
 
 
 _backend = None

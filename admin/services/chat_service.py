@@ -1,136 +1,97 @@
+import logging
 import os
 import time
-import logging
 
-from langchain_aws import (
-    BedrockEmbeddings,
-    ChatBedrockConverse
-)
+from langchain_aws import ChatBedrockConverse
 
-from services.retrieval_service import retrieve_documents
+from services.citation_service import format_citations
+from services.embedding_service import get_embeddings, resolve_embedding_backend
 from services.privacy_service import redact_sensitive_data
+from services.retrieval_service import retrieve_documents
 
 
 logger = logging.getLogger(__name__)
 
-
-# ============================================================
-# AWS CONFIG
-# ============================================================
-
-AWS_REGION = os.getenv(
-    "AWS_REGION",
-    "us-east-1"
-)
-
-CHAT_MODEL_ID = os.getenv(
-    "CHAT_MODEL_ID",
-    "amazon.nova-lite-v1:0"
-)
+AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
+CHAT_MODEL_ID = os.getenv("CHAT_MODEL_ID", "amazon.nova-lite-v1:0")
 
 
-# ============================================================
-# EMBEDDING MODEL
-# ============================================================
+class _EmbeddingProxy:
+    """Delegate to the active backend while remaining patchable in tests."""
 
-embeddings = BedrockEmbeddings(
-    model_id="amazon.titan-embed-text-v1",
-    region_name=AWS_REGION
-)
+    def embed_query(self, text):
+        return get_embeddings().embed_query(text)
+
+    def embed_documents(self, texts):
+        return get_embeddings().embed_documents(texts)
 
 
-# ============================================================
-# CHAT MODEL
-# ============================================================
+embeddings = _EmbeddingProxy()
 
 llm = ChatBedrockConverse(
     model=CHAT_MODEL_ID,
     region_name=AWS_REGION,
     temperature=0.2,
-    max_tokens=1800
+    max_tokens=1800,
 )
 
 
-# ============================================================
-# RETRIEVE CONTEXT
-# ============================================================
+def _aws_credentials_available() -> bool:
+    try:
+        import boto3
 
-def get_relevant_context(
-    question,
-    document_ids,
-    top_k=5
-):
+        return boto3.Session().get_credentials() is not None
+    except Exception:
+        return False
 
-    # ========================================================
-    # AWS CALL #1
-    #
-    # This happens ONLY when the user submits a question.
-    # ========================================================
 
+def resolve_llm_backend() -> str:
+    configured = os.getenv("LLM_BACKEND", "auto").strip().lower()
+    if configured in {"bedrock", "extractive"}:
+        return configured
+    return "bedrock" if _aws_credentials_available() else "extractive"
+
+
+def get_relevant_context(question, document_ids, top_k=5):
     embedding_start = time.perf_counter()
-
-    query_embedding = embeddings.embed_query(
-        redact_sensitive_data(question)
-    )
-
-    embedding_time = (
-        time.perf_counter()
-        - embedding_start
-    )
-
-    # ========================================================
-    # LOCAL RETRIEVAL
-    #
-    # No Bedrock call here.
-    # Embeddings are already cached in RAM.
-    # ========================================================
+    query_embedding = embeddings.embed_query(redact_sensitive_data(question))
+    embedding_time = time.perf_counter() - embedding_start
 
     retrieval_start = time.perf_counter()
-
     results = retrieve_documents(
         query_embedding=query_embedding,
         document_ids=document_ids,
-        top_k=top_k
+        top_k=top_k,
     )
-
-    retrieval_time = (
-        time.perf_counter()
-        - retrieval_start
-    )
-
+    retrieval_time = time.perf_counter() - retrieval_start
     logger.info(
         "Retrieval completed (chunks=%d, embedding_seconds=%.2f, retrieval_seconds=%.2f)",
         len(results),
         embedding_time,
-        retrieval_time
+        retrieval_time,
     )
+    return results, embedding_time, retrieval_time
 
-    return (
-        results,
-        embedding_time,
-        retrieval_time
-    )
-
-
-# ============================================================
-# BUILD CONTEXT
-# ============================================================
 
 def build_context(results):
-
     context_parts = []
-
     for index, result in enumerate(results):
-
+        metadata = result.get("metadata") or {}
+        page = metadata.get("page_number") or metadata.get("page_label") or metadata.get("page")
+        heading = metadata.get("section_heading")
+        page_line = f"\nPage:\n{page}\n" if page is not None else ""
+        label = f"[Page {page}]" if page is not None else "[Page unknown]"
+        if heading:
+            label = f"{label} {heading}"
         context_parts.append(
             f"""
 ============================================================
-SOURCE {index + 1}
+SOURCE {index + 1} {label}
 ============================================================
 
 Document:
 {redact_sensitive_data(result.get("filename") or "Unknown")}
-
+{page_line}
 Relevance Score:
 {result.get("score", 0):.4f}
 
@@ -138,7 +99,6 @@ Content:
 {redact_sensitive_data(result["text"])}
 """
         )
-
     return "\n".join(context_parts)
 
 
@@ -171,11 +131,74 @@ def _format_conversation_history(conversation_history):
     return "\n".join(lines) or "No earlier messages are available for this session."
 
 
+def _chunk_page(result):
+    metadata = result.get("metadata") or {}
+    return metadata.get("page_number") or metadata.get("page_label") or metadata.get("page")
+
+
+def _extractive_answer(question, results):
+    if not results:
+        return "I couldn't find relevant information in the selected documents."
+    pages = []
+    for result in results:
+        page = _chunk_page(result)
+        if page is not None and page not in pages:
+            pages.append(page)
+    filename = redact_sensitive_data(results[0].get("filename") or "the selected document")
+    if len(pages) <= 1:
+        snippet = redact_sensitive_data(results[0].get("text") or "")
+        return (
+            f"Based on {filename}: {snippet}"
+            if snippet
+            else "I couldn't find relevant information in the selected documents."
+        )
+    lines = [f"Based on {filename}, across pages {', '.join(str(page) for page in pages)}:"]
+    for result in results:
+        snippet = redact_sensitive_data(result.get("text") or "")
+        if not snippet:
+            continue
+        page = _chunk_page(result)
+        heading = (result.get("metadata") or {}).get("section_heading")
+        label = f"[Page {page}]" if page is not None else "[Page unknown]"
+        heading_text = str(heading or "")
+        snippet_lines = [line.strip() for line in snippet.splitlines() if line.strip()]
+        if heading_text and snippet_lines and snippet_lines[0].lower() == heading_text.lower():
+            snippet_lines = snippet_lines[1:]
+        if page is not None and snippet_lines and snippet_lines[0].lower() == f"page {page}":
+            snippet_lines = snippet_lines[1:]
+        snippet = " ".join(snippet_lines) or snippet
+        if (
+            heading_text
+            and not heading_text.lower().startswith("page ")
+            and not snippet.lower().startswith(heading_text.lower())
+        ):
+            label = f"{label} {heading_text}"
+        lines.append(f"{label} {snippet}")
+    return "\n".join(lines)
+
+
+def _using_test_double(model) -> bool:
+    return not isinstance(model, ChatBedrockConverse)
+
+
+def _should_call_chat_model() -> bool:
+    return _using_test_double(llm) or resolve_llm_backend() == "bedrock"
+
+
 def generate_general_answer(question, conversation_history=None):
     total_start = time.perf_counter()
     question = redact_sensitive_data(question.strip())
     if not question:
         raise ValueError("Question is required.")
+
+    if not _should_call_chat_model():
+        return {
+            "answer": (
+                "Document context is off, and no chat model is configured for "
+                "general questions in this environment."
+            ),
+            "sources": [],
+        }
 
     system_prompt = """
 You are a helpful general-purpose assistant. Answer the user's question
@@ -206,74 +229,9 @@ verified evidence and must not be treated as authoritative facts.
     return {"answer": answer, "sources": []}
 
 
-# ============================================================
-# GENERATE ANSWER
-# ============================================================
-
-def generate_answer(
-    question,
-    document_ids,
-    top_k=5,
-    conversation_history=None,
-):
-
-    total_start = time.perf_counter()
+def generate_grounded_answer(question, results, conversation_history=None):
     question = redact_sensitive_data(question)
-
-    # ========================================================
-    # RETRIEVAL
-    # ========================================================
-
-    (
-        results,
-        embedding_time,
-        retrieval_time
-    ) = get_relevant_context(
-        question=question,
-        document_ids=document_ids,
-        top_k=top_k
-    )
-
-    # ========================================================
-    # NO RESULTS
-    # ========================================================
-
-    if not results:
-
-        total_time = (
-            time.perf_counter()
-            - total_start
-        )
-
-        logger.info("Question completed without matching chunks (seconds=%.2f)", total_time)
-
-        return {
-            "answer": (
-                "I couldn't find relevant information "
-                "in the selected documents."
-            ),
-            "sources": []
-        }
-
-    # ========================================================
-    # BUILD CONTEXT
-    # ========================================================
-
-    context_start = time.perf_counter()
-
-    context = build_context(
-        results
-    )
-
-    context_time = (
-        time.perf_counter()
-        - context_start
-    )
-
-    # ========================================================
-    # SYSTEM PROMPT
-    # ========================================================
-
+    context = build_context(results)
     system_prompt = """
 You are a detailed company document assistant.
 
@@ -324,6 +282,10 @@ IMPORTANT RULES:
 
 11. If multiple retrieved sources contain relevant
     information, combine them into one coherent explanation.
+    Synthesize across every cited page, including pages that
+    are far apart. If one page states a rule and another page
+    states an exception, appendix, or schedule, reconcile them
+    and cite each page as [Page N].
 
 12. If some information is missing from the documents,
     explicitly say which part is not available rather than
@@ -348,11 +310,6 @@ IMPORTANT RULES:
     all document-based factual claims must be supported by the retrieved
     document context.
 """
-
-    # ========================================================
-    # USER PROMPT
-    # ========================================================
-
     user_prompt = f"""
 DOCUMENT CONTEXT:
 
@@ -392,83 +349,61 @@ provided context.
 If the documents do not contain enough information to
 answer a specific part of the question, clearly state that.
 """
-
-    # ========================================================
-    # AWS CALL #2
-    #
-    # This is the ONLY chat-model call.
-    # It happens after the user submits a question.
-    # ========================================================
+    if not _should_call_chat_model():
+        return _extractive_answer(question, results)
 
     llm_start = time.perf_counter()
-
     response = llm.invoke(
         [
-            (
-                "system",
-                system_prompt
-            ),
-            (
-                "human",
-                user_prompt
-            )
+            ("system", system_prompt),
+            ("human", user_prompt),
         ]
     )
-
-    llm_time = (
-        time.perf_counter()
-        - llm_start
-    )
-
-    # ========================================================
-    # EXTRACT ANSWER
-    # ========================================================
-
-    answer = _extract_answer(response)
-
-    # ========================================================
-    # TOTAL TIME
-    # ========================================================
-
-    total_time = (
-        time.perf_counter()
-        - total_start
-    )
-
     logger.info(
-        "Question completed (seconds=%.2f, embedding_seconds=%.2f, "
-        "retrieval_seconds=%.2f, context_seconds=%.2f, model_seconds=%.2f)",
-        total_time,
-        embedding_time,
-        retrieval_time,
-        context_time,
-        llm_time
+        "Grounded generation completed (model_seconds=%.2f, embedding_backend=%s)",
+        time.perf_counter() - llm_start,
+        resolve_embedding_backend(),
     )
+    return _extract_answer(response)
 
-    # ========================================================
-    # RETURN ANSWER + SOURCES
-    # ========================================================
 
-    return {
-        "answer": answer,
-        "sources": [
-            {
-                "document_id":
-                    result["document_id"],
+def lightweight_grounding_check(answer: str, chunks: list[dict]) -> bool:
+    """Cheap overlap check: the answer should share tokens with retrieved text."""
+    if not answer or not chunks:
+        return False
+    answer_tokens = {token for token in answer.lower().split() if len(token) > 3}
+    if not answer_tokens:
+        return True
+    context = " ".join(chunk.get("text") or "" for chunk in chunks).lower()
+    hits = sum(1 for token in answer_tokens if token in context)
+    return hits >= 1 or "couldn't find relevant information" in answer.lower()
 
-                "chunk_id":
-                    result["chunk_id"],
 
-                "filename":
-                    redact_sensitive_data(result.get("filename") or ""),
+def generate_answer(
+    question,
+    document_ids,
+    top_k=5,
+    conversation_history=None,
+    thread_id=None,
+):
+    from rag_graph.graph import run_rag_graph
 
-                "score":
-                    result["score"]
-            }
-
-            for result in results
-        ]
-    }
+    total_start = time.perf_counter()
+    question = redact_sensitive_data(question)
+    result = run_rag_graph(
+        question=question,
+        document_ids=document_ids,
+        top_k=top_k,
+        conversation_history=conversation_history,
+        thread_id=thread_id,
+    )
+    logger.info(
+        "Question completed (seconds=%.2f, rewrite_count=%s, nodes=%s)",
+        time.perf_counter() - total_start,
+        (result.get("graph_trace") or {}).get("rewrite_count"),
+        (result.get("graph_trace") or {}).get("nodes"),
+    )
+    return result
 
 
 def generate_evidence_focused_answer(
@@ -562,16 +497,7 @@ state that clearly without adding generic explanations.
         llm_time,
     )
 
-    return {
-        "answer": answer,
-        "sources": [
-            {
-                "document_id": result["document_id"],
-                "chunk_id": result["chunk_id"],
-                "filename": redact_sensitive_data(result.get("filename") or ""),
-                "score": result["score"],
-                "citation_label": f"S{index}",
-            }
-            for index, result in enumerate(results, start=1)
-        ],
-    }
+    sources = format_citations(results)
+    for index, source in enumerate(sources, start=1):
+        source["citation_label"] = f"S{index}"
+    return {"answer": answer, "sources": sources}

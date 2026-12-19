@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ChatRequest, ChatResponse } from '../../models/chat.model';
@@ -26,13 +26,32 @@ export class ApiService {
   }
 
   uploadDocument(file: File): Observable<DocumentUploadResponse> {
-    const formData = new FormData();
-    formData.append('file', file);
     return this.http.post<DocumentUploadResponse>(
       `${environment.apiUrl}/documents`,
-      formData,
+      this.documentForm(file),
       { withCredentials: true }
     );
+  }
+
+  uploadDocumentWithProgress(file: File): Observable<HttpEvent<DocumentUploadResponse>> {
+    return this.http.post<DocumentUploadResponse>(
+      `${environment.apiUrl}/documents`,
+      this.documentForm(file),
+      { withCredentials: true, reportProgress: true, observe: 'events' }
+    );
+  }
+
+  deleteDocument(documentId: string): Observable<{ status: string; document_id: string }> {
+    return this.http.delete<{ status: string; document_id: string }>(
+      `${environment.apiUrl}/documents/${encodeURIComponent(documentId)}`,
+      { withCredentials: true }
+    );
+  }
+
+  private documentForm(file: File): FormData {
+    const formData = new FormData();
+    formData.append('file', file);
+    return formData;
   }
 
   sendChat(request: ChatRequest): Observable<ChatResponse> {

@@ -10,6 +10,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 os.environ.setdefault("BUCKET_NAME", "synthetic-test-bucket")
+os.environ.setdefault("STORAGE_BACKEND", "s3")
+os.environ.setdefault("GRADE_BACKEND", "lexical")
 
 from bson import ObjectId
 from fastapi.testclient import TestClient
@@ -552,6 +554,7 @@ class PrivacyApiTests(unittest.TestCase):
             document_ids=["doc-1"],
             top_k=8,
             conversation_history=[],
+            thread_id=CONVERSATION_ID,
         )
 
     def test_general_question_does_not_require_or_access_uploaded_documents(self):
@@ -735,6 +738,9 @@ class PrivacyApiTests(unittest.TestCase):
             "csv-doc",
             "employees.csv",
             UserContext(user_id="user-1", organization_id="org-1"),
+            pages=None,
+            chunks=2,
+            byte_size=len(b"employee_id,name\nE1,Ada\n"),
         )
 
     def test_validated_pdf_upload_is_registered_for_the_authenticated_tenant(self):
@@ -759,6 +765,9 @@ class PrivacyApiTests(unittest.TestCase):
             "doc-1",
             "report.pdf",
             UserContext(user_id="user-1", organization_id="org-1"),
+            pages=1,
+            chunks=1,
+            byte_size=len(b"%PDF-1.4\nsynthetic"),
         )
 
     def test_rejects_pdf_uploads_over_the_configured_limit(self):

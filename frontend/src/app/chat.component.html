@@ -4,19 +4,12 @@
 
 <section *ngIf="!authLoading && !authenticated" class="auth-shell">
   <form class="auth-card" (ngSubmit)="submitAuthentication()">
+    <p class="eyebrow">Unified knowledge system</p>
     <h1>Document AI</h1>
-    <p>{{ registering ? 'Create an account to access your private documents and chats.' : 'Sign in to access your private documents and chats.' }}</p>
+    <p>{{ registering ? 'Create an account to keep documents and chats private.' : 'Sign in to your document workspace.' }}</p>
 
     <label for="auth-email">Email</label>
-    <input
-      id="auth-email"
-      [(ngModel)]="authEmail"
-      name="email"
-      type="email"
-      autocomplete="email"
-      maxlength="254"
-      required
-    />
+    <input id="auth-email" [(ngModel)]="authEmail" name="email" type="email" autocomplete="email" maxlength="254" required />
 
     <label for="auth-password">Password</label>
     <input
@@ -37,162 +30,236 @@
     <button type="button" class="auth-mode-button" (click)="toggleAuthenticationMode()">
       {{ registering ? 'Already have an account? Sign in' : 'Create an account' }}
     </button>
-
-    <p class="auth-privacy">
-      Sensitive values are masked before AI processing, but detection is not exhaustive.
-      Chat history is saved until you delete it.
-    </p>
+    <p class="auth-privacy">Sensitive values are masked before model calls. Chat history stays until you delete it.</p>
   </form>
 </section>
 
 <div *ngIf="authenticated" class="app-shell">
   <aside class="sidebar">
-    <div class="sidebar-top">
-      <h1>Document AI</h1>
-      <button class="new-chat-button" type="button" [disabled]="creatingSession || loadingConversations" (click)="newChat()">
-        {{ creatingSession ? 'Creating chat...' : '+ New Chat' }}
-      </button>
-      <button class="logout-button" type="button" (click)="logout()">Sign out</button>
-    </div>
-
-    <section class="documents-section" aria-labelledby="documents-heading">
-      <h2 id="documents-heading">Documents</h2>
-      <div *ngIf="loadingDocuments" class="status-text">Loading documents...</div>
-      <div *ngIf="!loadingDocuments && documentsError" class="status-text error-text" role="alert">
-        {{ documentsError }}
+    <div class="brand">
+      <div>
+        <p class="eyebrow">Workspace</p>
+        <h1>Document AI</h1>
       </div>
-      <p *ngIf="!loadingDocuments && !documentsError && documents.length === 0" class="empty-documents">
-        No documents yet. Upload a PDF or employee CSV to start chatting.
-      </p>
+      <div class="brand-actions">
+        <button class="theme-toggle" type="button" (click)="toggleTheme()">
+          {{ theme === 'dark' ? 'Light' : 'Dark' }}
+        </button>
+        <button class="logout-button" type="button" (click)="logout()">Sign out</button>
+      </div>
+    </div>
+    <button class="new-chat-button" type="button" [disabled]="creatingSession || loadingConversations" (click)="newChat()">
+      {{ creatingSession ? 'Creating chat...' : 'New chat' }}
+    </button>
+
+    <section aria-labelledby="documents-heading">
+      <div class="library-head">
+        <h2 id="documents-heading" class="section-label">Library</h2>
+        <button class="text-button" type="button" (click)="refreshDocuments()">Refresh</button>
+      </div>
+      <label
+        class="drop-zone upload-document-button"
+        [class.dragging]="dragging"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+      >
+        <span class="drop-title">{{ uploadingDocument ? 'Uploading...' : 'Drop a PDF or CSV' }}</span>
+        <span class="drop-copy">or click to browse. Retrieval uses the files you select.</span>
+        <input type="file" accept="application/pdf,.pdf,text/csv,.csv" [disabled]="uploadingDocument" (change)="uploadDocument($event)" />
+        <div *ngIf="uploadProgress !== null" class="progress" aria-hidden="true"><span [style.width.%]="uploadProgress"></span></div>
+      </label>
+      <p *ngIf="documentUploadError" class="upload-error" role="alert">{{ documentUploadError }}</p>
+      <p *ngIf="documentUploadSuccess" role="status">{{ documentUploadSuccess }}</p>
+      <p *ngIf="loadingDocuments" class="document-meta">Loading documents...</p>
+      <p *ngIf="!loadingDocuments && documentsError" class="upload-error" role="alert">{{ documentsError }}</p>
+      <p *ngIf="!loadingDocuments && !documentsError && documents.length === 0" class="document-meta empty-documents">Upload a PDF or employee CSV to start chatting.</p>
       <ul *ngIf="documents.length" class="document-list">
-        <li *ngFor="let document of documents">
-          <label>
-            <input
-              type="checkbox"
-              [checked]="selectedDocuments.includes(document.document_id)"
-              (change)="onDocumentSelectionChange(document.document_id, $event)"
-            />
-            {{ document.filename }}
-            <span class="document-type">({{ document.file_type || 'pdf' }})</span>
-          </label>
+        <li *ngFor="let document of documents" class="document-card">
+          <div class="document-card-main">
+            <label>
+              <input
+                type="checkbox"
+                [checked]="selectedDocuments.includes(document.document_id)"
+                (change)="onDocumentSelectionChange(document.document_id, $event)"
+              />
+              <span>
+                <span class="document-name">{{ document.filename }}</span>
+                <span class="document-meta">
+                  {{ document.file_type || 'file' }}
+                  <ng-container *ngIf="document.pages"> · {{ document.pages }} pages</ng-container>
+                  <ng-container *ngIf="document.chunks"> · {{ document.chunks }} chunks</ng-container>
+                  <ng-container *ngIf="formatBytes(document.byte_size)"> · {{ formatBytes(document.byte_size) }}</ng-container>
+                </span>
+              </span>
+            </label>
+            <button
+              class="icon-button"
+              type="button"
+              [disabled]="deletingDocumentId === document.document_id"
+              (click)="deleteDocument(document.document_id)"
+            >{{ deletingDocumentId === document.document_id ? '...' : 'Remove' }}</button>
+          </div>
+          <div *ngIf="document.sections?.length" class="section-preview">
+            <button
+              class="section-toggle"
+              type="button"
+              [attr.aria-expanded]="sectionsOpen(document.document_id)"
+              (click)="toggleSections(document.document_id)"
+            >Sections ({{ document.sections?.length }})</button>
+            <ul *ngIf="sectionsOpen(document.document_id)" class="section-list">
+              <li *ngFor="let section of document.sections">
+                <span class="section-heading">{{ section.heading }}</span>
+                <span class="page-pill">{{ pageRange(section) }}</span>
+              </li>
+            </ul>
+          </div>
         </li>
       </ul>
-      <label class="upload-document-button">
-        {{ uploadingDocument ? 'Uploading document...' : 'Upload PDF or CSV' }}
-        <input
-          type="file"
-          accept="application/pdf,.pdf,text/csv,.csv"
-          [disabled]="uploadingDocument"
-          (change)="uploadDocument($event)"
-        />
-      </label>
-      <p *ngIf="documentUploadError" class="upload-message upload-error" role="alert">
-        {{ documentUploadError }}
-      </p>
-      <p *ngIf="documentUploadSuccess" class="upload-message upload-success" role="status">
-        {{ documentUploadSuccess }}
-      </p>
     </section>
 
     <section class="history-section">
-      <h2>Chat History</h2>
-
-      <div *ngIf="loadingConversations" class="status-text">Loading conversations...</div>
-      <div *ngIf="historyError" class="status-text error-text" role="alert">{{ historyError }}</div>
+      <h2 class="section-label">Chats</h2>
+      <p *ngIf="loadingConversations" class="document-meta">Loading conversations...</p>
+      <p *ngIf="historyError" class="upload-error" role="alert">{{ historyError }}</p>
       <div class="history-list" *ngIf="sessions.length; else emptyHistory">
-        <div
-          class="history-row"
-          *ngFor="let session of sessions"
-          [class.active]="session.id === activeSessionId"
-        >
-          <button
-            type="button"
-            class="history-select"
-            [disabled]="sendingMessage || creatingSession"
-            (click)="selectSession(session.id)"
-          >
+        <div class="history-row" *ngFor="let session of sessions" [class.active]="session.id === activeSessionId">
+          <button type="button" class="history-select" [disabled]="sendingMessage || creatingSession" (click)="selectSession(session.id)">
             {{ session.title }}
           </button>
           <button
             type="button"
             class="delete-history-button"
-            [disabled]="deletingSessionId === session.id || sendingMessage || creatingSession"
+            [disabled]="deletingSessionId === session.id"
             [attr.aria-label]="'Delete conversation ' + session.title"
             (click)="deleteSession($event, session)"
-          >
-            Delete
-          </button>
+          >Delete</button>
         </div>
       </div>
-
       <ng-template #emptyHistory>
-        <div class="empty-history" *ngIf="!loadingConversations && !historyError">No conversations yet.</div>
+        <p *ngIf="!loadingConversations && !historyError" class="document-meta">No conversations yet.</p>
       </ng-template>
+      <p class="privacy-notice">Sensitive-value detection is not exhaustive. History is saved for this account until you delete it.</p>
     </section>
-    <p class="privacy-notice">
-      Sensitive values are masked before AI processing, but detection is not exhaustive.
-      Chat history is saved until you delete it.
-    </p>
   </aside>
 
   <main class="chat-panel">
     <header class="chat-header">
-      <h2>{{ activeSession?.title || 'Document Assistant' }}</h2>
+      <div>
+        <p class="eyebrow">Ask the selected documents</p>
+        <h2>{{ activeSession?.title || 'Document assistant' }}</h2>
+      </div>
       <label class="context-toggle">
-        <input
-          type="checkbox"
-          [(ngModel)]="useUploadedDocuments"
-          name="useUploadedDocuments"
-          [disabled]="documents.length === 0 || loadingDocuments"
-        />
-        Use uploaded documents as context
+        <input type="checkbox" [(ngModel)]="useUploadedDocuments" name="useUploadedDocuments" [disabled]="documents.length === 0 || loadingDocuments" />
+        Use selected documents
       </label>
-      <p class="context-description">
-        {{ loadingDocuments
-          ? 'Checking your authorized documents...'
-          : useUploadedDocuments
-          ? 'Answers use all selected authorized PDFs and CSV files; company-record count questions are calculated from the full selected records.'
-          : 'General questions use the assistant’s knowledge; uploaded document context is off.' }}
-      </p>
     </header>
+    <p class="context-description" style="padding: 0 28px;">
+      {{ loadingDocuments
+        ? 'Checking your documents...'
+        : useUploadedDocuments
+          ? 'Answers search the checked files. Employee counts still use the full selected records.'
+          : 'General questions use the assistant’s knowledge. Document context is off until you select files.' }}
+    </p>
 
     <section class="messages-panel" aria-live="polite">
       <div *ngIf="activeSession?.loading" class="status-pill">Loading conversation...</div>
       <div *ngIf="messages.length === 0 && !sendingMessage && !activeSession?.loading && !chatError" class="empty-state">
-        Start a conversation by asking a question.
+        <strong>Start with a document question.</strong>
+        <p class="empty-copy">Upload a PDF, leave it checked, and ask about a page, policy, or definition.</p>
       </div>
 
-      <article
-        *ngFor="let message of messages"
-        class="message-row"
-        [class.user]="message.role === 'user'"
-        [class.assistant]="message.role === 'assistant'"
-      >
+      <article *ngFor="let message of messages; let messageIndex = index" class="message-row" [class.user]="message.role === 'user'" [class.assistant]="message.role === 'assistant'">
         <div class="message-bubble">
           <div class="message-role">{{ message.role === 'user' ? 'You' : 'Assistant' }}</div>
-
-          <div *ngIf="message.role === 'assistant'; else plainUserMessage" class="markdown-body" [innerHTML]="renderMarkdown(message.content)"></div>
+          <div
+            *ngIf="message.role === 'assistant'; else plainUserMessage"
+            class="markdown-body"
+            [innerHTML]="renderMarkdown(message.content)"
+            (click)="onAssistantClick($event, message, messageIndex)"
+          ></div>
           <ng-template #plainUserMessage>
             <div class="message-content">{{ message.content }}</div>
           </ng-template>
 
-          <div *ngIf="message.sources && message.sources.length" class="sources-block">
-            <div class="sources-label">Sources</div>
-            <ul class="source-list">
-              <li *ngFor="let source of message.sources">
-                <div class="source-name">{{ source.filename || source.document_id }}</div>
-                <div *ngIf="source.chunk_id" class="source-chunk">
-                  <span *ngIf="source.citation_label">[{{ source.citation_label }}] </span>
-                  Chunk: {{ source.chunk_id }}
-                </div>
-              </li>
-            </ul>
+          <div *ngIf="message.sources?.length" class="sources-block">
+            <div class="sources-label">Evidence</div>
+            <section *ngFor="let group of groupedSources(message)" class="source-group">
+              <div class="source-name">{{ group.filename }}</div>
+              <div class="page-badges">
+                <button
+                  *ngFor="let pageGroup of group.pages"
+                  type="button"
+                  class="page-badge"
+                  (click)="activateCitation(messageIndex, message, pageGroup.page)"
+                >{{ pageBadge(pageGroup.page) }}</button>
+              </div>
+              <ng-container *ngFor="let pageGroup of group.pages">
+                <details
+                  *ngFor="let source of pageGroup.sources"
+                  class="source-card"
+                  [class.highlighted]="highlightedCitation === citationId(messageIndex, source)"
+                  [id]="citationId(messageIndex, source)"
+                  [open]="highlightedCitation === citationId(messageIndex, source)"
+                >
+                  <summary>
+                    <span class="page-pill">{{ pageBadge(source.page) }}</span>
+                    <span *ngIf="source.section_heading">{{ source.section_heading }}</span>
+                  </summary>
+                  <div class="source-meta">
+                    {{ group.filename }}
+                    <span *ngIf="source.score !== undefined"> · score {{ source.score | number:'1.2-2' }}</span>
+                  </div>
+                  <p *ngIf="source.snippet" class="source-snippet">{{ source.snippet }}</p>
+                </details>
+              </ng-container>
+            </section>
           </div>
+
+          <details *ngIf="message.graphTrace" class="trace-panel">
+            <summary>LangGraph trace · {{ message.graphTrace.total_latency_ms ?? 0 | number:'1.0-1' }} ms</summary>
+            <div class="trace-flow">
+              <span
+                *ngFor="let node of message.graphTrace.nodes"
+                class="trace-node"
+                [class.loop]="node === 'rewrite_query'"
+              >{{ node }}<ng-container *ngIf="nodeTiming(message.graphTrace, node) !== null"> {{ nodeTiming(message.graphTrace, node) }} ms</ng-container></span>
+            </div>
+            <p class="trace-meta">
+              Retrieved {{ message.graphTrace.retrieved_count ?? 0 }}
+              → reranked {{ message.graphTrace.reranked_count ?? 0 }}
+              → relevant {{ message.graphTrace.relevant_count ?? 0 }}.
+              Rewrites {{ message.graphTrace.rewrite_count ?? 0 }}.
+              Grounding {{ message.graphTrace.grounding_ok ? 'ok' : 'weak' }}.
+            </p>
+            <p *ngIf="message.graphTrace.standalone_query" class="trace-meta">Query: {{ message.graphTrace.standalone_query }}</p>
+            <p *ngIf="message.graphTrace.sub_queries?.length" class="trace-meta">
+              Sub-queries: {{ message.graphTrace.sub_queries?.join(' · ') }}
+            </p>
+            <p class="trace-meta">
+              Follow-up hops {{ message.graphTrace.hop_count ?? 0 }}.
+              Pages covered: {{ message.graphTrace.pages_covered?.length ? message.graphTrace.pages_covered?.join(', ') : 'none' }}.
+            </p>
+            <p *ngIf="message.graphTrace.missing_aspects?.length" class="trace-meta">
+              Still missing: {{ message.graphTrace.missing_aspects?.join(', ') }}
+            </p>
+            <p *ngIf="message.graphTrace.toc_hits?.length" class="trace-meta">
+              Section hits:
+              <span *ngFor="let hit of message.graphTrace.toc_hits; let last = last">
+                {{ hit.heading }} ({{ hit.page_start }}<ng-container *ngIf="hit.page_end !== hit.page_start">–{{ hit.page_end }}</ng-container>)<ng-container *ngIf="!last">, </ng-container>
+              </span>
+            </p>
+            <p class="trace-meta">
+              {{ message.graphTrace.retrieval_mode || 'hybrid' }} retrieval,
+              {{ message.graphTrace.rerank_backend || 'lexical' }} rerank,
+              {{ message.graphTrace.query_rewrite_backend || 'rules' }} rewrite.
+            </p>
+          </details>
         </div>
       </article>
 
-      <div *ngIf="sendingMessage" class="status-pill">Thinking...</div>
-      <div *ngIf="chatError" class="error-banner">{{ chatError }}</div>
+      <div *ngIf="sendingMessage" class="status-pill">Searching and drafting...</div>
+      <div *ngIf="chatError" class="error-banner" role="alert">{{ chatError }}</div>
     </section>
 
     <form class="composer" (ngSubmit)="submitQuestion()">
@@ -201,13 +268,10 @@
         name="question"
         type="text"
         [disabled]="sendingMessage || creatingSession || activeSession?.loading === true"
-        placeholder="Ask a question..."
+        placeholder="Ask about the selected documents"
         aria-label="Question"
       />
-      <button
-        type="submit"
-        [disabled]="sendingMessage || creatingSession || activeSession?.loading === true"
-      >Send</button>
+      <button type="submit" [disabled]="sendingMessage || creatingSession || activeSession?.loading === true">Send</button>
     </form>
   </main>
 </div>

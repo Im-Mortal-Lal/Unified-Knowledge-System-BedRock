@@ -1,0 +1,46 @@
+{
+  "measured_at": "2026-12-19T16:01:25.900213+00:00",
+  "question_count": 100,
+  "chunk_count": 36,
+  "embedding_backend": "local",
+  "retrieval_mode": "hybrid",
+  "rerank_backend": "lexical",
+  "recall_at_3": 0.94,
+  "recall_at_5": 0.98,
+  "hits_at_3": 94,
+  "hits_at_5": 98,
+  "mrr": 0.9207,
+  "retrieval_latency_ms": {
+    "p50": 1.167,
+    "p95": 1.243,
+    "mean": 1.222
+  },
+  "hard_split": {
+    "question_count": 9,
+    "chunk_count": 40,
+    "recall_at_3": 0.6666666666666666,
+    "recall_at_5": 0.6666666666666666,
+    "hits_at_3": 6,
+    "hits_at_5": 6,
+    "mrr": 0.6389,
+    "retrieval_latency_ms": {
+      "p50": 1.393,
+      "p95": 5.113,
+      "mean": 1.894
+    },
+    "misses_at_5": [
+      "H002",
+      "H003",
+      "H006"
+    ]
+  },
+  "ragas_faithfulness": {
+    "measured": false,
+    "reason": "not yet measured; requires LLM API credentials",
+    "metric": "ragas_answer_faithfulness"
+  },
+  "end_to_end_llm_latency": {
+    "measured": false,
+    "reason": "not yet measured; requires LLM API credentials"
+  }
+}

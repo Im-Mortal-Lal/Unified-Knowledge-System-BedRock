@@ -6,8 +6,9 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pypdf.errors import PdfReadError
 from services.privacy_service import redact_sensitive_data
-from services.pdf_service import process_pdf
+from services.pdf_service import chunk_settings, process_pdf
 from services.embedding_service import generate_embeddings
+from services.faiss_store import persist_document_index
 from services.s3_service import upload_pdf, upload_chunk
 
 
@@ -24,12 +25,13 @@ def process_document(
     record_count = None
     if extension == "pdf":
         try:
-            result = process_pdf(file_bytes)
+            result = process_pdf(file_bytes, filename=filename)
         except PdfReadError as exc:
             raise InvalidDocumentError("The PDF could not be parsed.") from exc
         document_id = result["document_id"]
         documents = result["chunks"]
         page_count = len(result["pages"])
+        toc_pages = result["pages"]
     elif extension == "csv":
         documents, record_count = _process_csv(file_bytes)
         page_count = 0
@@ -38,6 +40,18 @@ def process_document(
 
     for document in documents:
         document.page_content = redact_sensitive_data(document.page_content)
+        metadata = dict(document.metadata or {})
+        for key in ("raw_text", "parent_text", "contextual_header", "section_heading"):
+            if metadata.get(key):
+                metadata[key] = redact_sensitive_data(str(metadata[key]))
+        document.metadata = metadata
+
+    toc = []
+    if extension == "pdf":
+        from services.toc_index import build_toc
+
+        # Rebuild after redaction so the stored section summary cannot keep a raw secret.
+        toc = build_toc(toc_pages, documents)
 
     # -------------------------
     # Generate embeddings
@@ -67,6 +81,7 @@ def process_document(
     # Upload chunks
     # -------------------------
 
+    stored_chunks = []
     for index, (document, embedding) in enumerate(
         zip(documents, embeddings)
     ):
@@ -95,6 +110,22 @@ def process_document(
             chunk_id,
             chunk_data
         )
+        stored_chunks.append(chunk_data)
+
+    try:
+        persist_document_index(document_id, stored_chunks)
+    except Exception:
+        # Retrieval can rebuild the FAISS index from stored chunk records.
+        pass
+
+    if toc:
+        try:
+            from services.toc_index import save_toc
+
+            save_toc(document_id, toc)
+        except Exception:
+            # Retrieval still works for documents that have no TOC file.
+            pass
 
     return {
 
@@ -142,9 +173,10 @@ def _process_csv(file_bytes):
             rows.append(f"Row {row_number}: " + "; ".join(values))
         if not rows:
             raise InvalidDocumentError("The CSV contains no data records.")
+        chunk_size, chunk_overlap = chunk_settings()
         splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1000,
-            chunk_overlap=200,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
         )
         chunks = splitter.split_text("\n".join(rows))
         documents = [

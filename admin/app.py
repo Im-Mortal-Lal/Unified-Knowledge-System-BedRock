@@ -29,12 +29,14 @@ from services.conversation_service import (
     update_conversation_title,
 )
 from services.document_access_service import (
+    delete_accessible_document,
     get_accessible_documents,
     get_accessible_document_ids,
     list_accessible_documents,
     register_document,
 )
 from services.document_service import InvalidDocumentError, process_document
+from services.embedding_service import EmbeddingRateLimitError
 from services.employee_aggregation_service import (
     aggregate_employee_records,
     is_employee_count_question,
@@ -314,6 +316,21 @@ def get_documents(request: Request):
         )
 
 
+@app.delete("/documents/{document_id}")
+def remove_document(document_id: str, request: Request):
+    try:
+        deleted = delete_accessible_document(document_id, request.state.user)
+    except Exception as exc:
+        logger.error("Document deletion failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=500,
+            detail="The document could not be deleted.",
+        ) from None
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    return {"status": "success", "document_id": document_id}
+
+
 # ============================================================
 # UPLOAD DOCUMENT
 # ============================================================
@@ -377,6 +394,9 @@ async def upload_document(
             result["document_id"],
             filename,
             request.state.user,
+            pages=result.get("pages"),
+            chunks=result.get("chunks"),
+            byte_size=len(file_bytes),
         )
 
         return {
@@ -395,6 +415,9 @@ async def upload_document(
             status_code=400,
             detail="The file is invalid or could not be parsed.",
         ) from None
+    except EmbeddingRateLimitError as exc:
+        logger.warning("Document upload throttled by Bedrock")
+        raise HTTPException(status_code=429, detail=str(exc)) from None
     except Exception as exc:
 
         logger.error("Document upload failed (%s)", type(exc).__name__)
@@ -691,6 +714,7 @@ async def chat(data: ChatRequest, request: Request):
                 document_ids=document_ids,
                 top_k=8,
                 conversation_history=conversation_history,
+                thread_id=conversation_id,
             )
         else:
             result = generate_general_answer(
@@ -705,6 +729,7 @@ async def chat(data: ChatRequest, request: Request):
                 answer=result["answer"],
                 user=user,
                 sources=result.get("sources", []),
+                graph_trace=result.get("graph_trace"),
             )
         except ValueError:
             raise HTTPException(

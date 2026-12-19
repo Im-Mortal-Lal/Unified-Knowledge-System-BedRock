@@ -91,6 +91,18 @@ def run_rag_graph(
             if max_rewrites is not None
             else os.getenv("MAX_QUERY_REWRITES", "2")
         ),
+        "hop_count": 0,
+        "max_hops": int(
+            os.getenv(
+                "MAX_RETRIEVAL_HOPS",
+                str(
+                    max_rewrites
+                    if max_rewrites is not None
+                    else os.getenv("MAX_QUERY_REWRITES", "2")
+                ),
+            )
+        ),
+        "evidence_chunks": [],
         "trace": [],
         "timings_ms": {},
         "stage_timings": [],
@@ -109,6 +121,13 @@ def run_rag_graph(
         "graph_trace": {
             "nodes": final_state.get("trace") or [],
             "rewrite_count": int(final_state.get("rewrite_count") or 0),
+            "hop_count": int(final_state.get("hop_count") or 0),
+            "sub_queries": final_state.get("sub_queries") or [],
+            "pages_covered": final_state.get("pages_covered") or [],
+            "missing_aspects": final_state.get("missing_aspects") or [],
+            "toc_hits": final_state.get("toc_hits") or [],
+            "decompose_backend": final_state.get("decompose_backend"),
+            "coverage_backend": final_state.get("coverage_backend"),
             "retrieved_count": int(final_state.get("retrieved_count") or 0),
             "reranked_count": int(final_state.get("reranked_count") or 0),
             "graded_count": int(final_state.get("graded_count") or 0),

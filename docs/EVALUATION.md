@@ -10,7 +10,7 @@ The sample corpus is five generated PDFs in `eval/sample_docs`. `eval/build_corp
 
 A question is a hit at k when the gold snippet appears in any of the top-k chunk texts.
 
-Measured on this VM and saved in `results/retrieval_eval_summary.json` at `2026-12-18T13:58:26.674005+00:00`:
+Measured on this VM and saved in `results/retrieval_eval_summary.json` at `2026-12-19T14:53:14.766183+00:00`:
 
 - Questions: 100
 - Indexed chunks: 20
@@ -18,8 +18,8 @@ Measured on this VM and saved in `results/retrieval_eval_summary.json` at `2026-
 - Retrieval mode: hybrid
 - Recall@3: 0.95 (95/100)
 - Recall@5: 0.97 (97/100)
-- Retrieval latency p50: 0.952 ms
-- Retrieval latency p95: 1.064 ms
+- Retrieval latency p50: 0.997 ms
+- Retrieval latency p95: 1.08 ms
 - RAGAS answer faithfulness: not yet measured; requires LLM API credentials
 - End-to-end LLM answer latency: not yet measured; requires LLM API credentials
 

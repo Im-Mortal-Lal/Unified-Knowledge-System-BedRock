@@ -78,11 +78,15 @@ def build_context(results):
     for index, result in enumerate(results):
         metadata = result.get("metadata") or {}
         page = metadata.get("page_number") or metadata.get("page_label") or metadata.get("page")
+        heading = metadata.get("section_heading")
         page_line = f"\nPage:\n{page}\n" if page is not None else ""
+        label = f"[Page {page}]" if page is not None else "[Page unknown]"
+        if heading:
+            label = f"{label} {heading}"
         context_parts.append(
             f"""
 ============================================================
-SOURCE {index + 1}
+SOURCE {index + 1} {label}
 ============================================================
 
 Document:
@@ -127,17 +131,44 @@ def _format_conversation_history(conversation_history):
     return "\n".join(lines) or "No earlier messages are available for this session."
 
 
+def _chunk_page(result):
+    metadata = result.get("metadata") or {}
+    return metadata.get("page_number") or metadata.get("page_label") or metadata.get("page")
+
+
 def _extractive_answer(question, results):
     if not results:
         return "I couldn't find relevant information in the selected documents."
-    lead = results[0]
-    snippet = redact_sensitive_data(lead.get("text") or "")
-    filename = redact_sensitive_data(lead.get("filename") or "the selected document")
-    return (
-        f"Based on {filename}: {snippet}"
-        if snippet
-        else "I couldn't find relevant information in the selected documents."
-    )
+    pages = []
+    for result in results:
+        page = _chunk_page(result)
+        if page is not None and page not in pages:
+            pages.append(page)
+    filename = redact_sensitive_data(results[0].get("filename") or "the selected document")
+    if len(pages) <= 1:
+        snippet = redact_sensitive_data(results[0].get("text") or "")
+        return (
+            f"Based on {filename}: {snippet}"
+            if snippet
+            else "I couldn't find relevant information in the selected documents."
+        )
+    lines = [f"Based on {filename}, across pages {', '.join(str(page) for page in pages)}:"]
+    for result in results:
+        snippet = redact_sensitive_data(result.get("text") or "")
+        if not snippet:
+            continue
+        page = _chunk_page(result)
+        heading = (result.get("metadata") or {}).get("section_heading")
+        label = f"[Page {page}]" if page is not None else "[Page unknown]"
+        heading_text = str(heading or "")
+        if (
+            heading_text
+            and not heading_text.lower().startswith("page ")
+            and not snippet.lower().startswith(heading_text.lower())
+        ):
+            label = f"{label} {heading_text}"
+        lines.append(f"{label} {snippet}")
+    return "\n".join(lines)
 
 
 def _using_test_double(model) -> bool:
@@ -245,6 +276,10 @@ IMPORTANT RULES:
 
 11. If multiple retrieved sources contain relevant
     information, combine them into one coherent explanation.
+    Synthesize across every cited page, including pages that
+    are far apart. If one page states a rule and another page
+    states an exception, appendix, or schedule, reconcile them
+    and cite each page as [Page N].
 
 12. If some information is missing from the documents,
     explicitly say which part is not available rather than

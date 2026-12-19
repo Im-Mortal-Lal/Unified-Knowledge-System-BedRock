@@ -31,6 +31,7 @@ def process_document(
         document_id = result["document_id"]
         documents = result["chunks"]
         page_count = len(result["pages"])
+        toc_pages = result["pages"]
     elif extension == "csv":
         documents, record_count = _process_csv(file_bytes)
         page_count = 0
@@ -39,6 +40,13 @@ def process_document(
 
     for document in documents:
         document.page_content = redact_sensitive_data(document.page_content)
+
+    toc = []
+    if extension == "pdf":
+        from services.toc_index import build_toc
+
+        # Rebuild after redaction so the stored section summary cannot keep a raw secret.
+        toc = build_toc(toc_pages, documents)
 
     # -------------------------
     # Generate embeddings
@@ -104,6 +112,15 @@ def process_document(
     except Exception:
         # Retrieval can rebuild the FAISS index from stored chunk records.
         pass
+
+    if toc:
+        try:
+            from services.toc_index import save_toc
+
+            save_toc(document_id, toc)
+        except Exception:
+            # Retrieval still works for documents that have no TOC file.
+            pass
 
     return {
 

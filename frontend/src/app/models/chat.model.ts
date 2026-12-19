@@ -33,6 +33,11 @@ export interface GraphTrace {
   timings_ms?: Record<string, number>;
   stage_timings?: { node: string; ms: number }[];
   total_latency_ms?: number;
+  hop_count?: number;
+  sub_queries?: string[];
+  pages_covered?: number[];
+  missing_aspects?: string[];
+  toc_hits?: { heading?: string; page_start?: number; page_end?: number }[];
 }
 
 export interface ChatMessage {

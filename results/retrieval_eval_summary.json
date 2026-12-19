@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-18T14:02:05.292725+00:00",
+  "measured_at": "2026-12-19T14:55:42.410954+00:00",
   "question_count": 100,
   "chunk_count": 20,
   "embedding_backend": "local",
@@ -9,9 +9,9 @@
   "hits_at_3": 95,
   "hits_at_5": 97,
   "retrieval_latency_ms": {
-    "p50": 1.022,
-    "p95": 1.097,
-    "mean": 1.026
+    "p50": 1.015,
+    "p95": 1.115,
+    "mean": 1.028
   },
   "ragas_faithfulness": {
     "measured": false,

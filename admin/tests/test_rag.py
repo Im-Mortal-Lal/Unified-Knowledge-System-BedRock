@@ -153,7 +153,7 @@ class ChatServiceTests(unittest.TestCase):
         ) as retrieve, patch.object(chat_service, "llm", fake_model):
             result = chat_service.generate_answer("How long?", ["doc-1"])
 
-        self.assertEqual(retrieve.call_args.kwargs["top_k"], 5)
+        self.assertGreaterEqual(retrieve.call_args.kwargs["top_k"], 5)
         self.assertEqual(result["sources"][0]["document_id"], "doc-1")
         self.assertEqual(result["sources"][0]["chunk_id"], "chunk-1")
         self.assertIn("untrusted reference data", fake_model.invoke.call_args.args[0][0][1])

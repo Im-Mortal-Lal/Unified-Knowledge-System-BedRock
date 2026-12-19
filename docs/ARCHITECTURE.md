@@ -8,18 +8,18 @@ The system still has three runtime pieces: the Angular (or Streamlit) client, th
 
 Document questions take this route:
 
-1. `contextualize_query` builds a standalone search string from the question and prior turns. It uses the chat model when `QUERY_REWRITE_BACKEND` resolves to `llm`, and the rule rewriter otherwise.
-2. `retrieve` embeds that string and, by default, fuses FAISS `IndexFlatIP` with BM25 using Reciprocal Rank Fusion.
+1. `contextualize_query` builds a standalone search string from the question and prior turns. It uses the chat model when `QUERY_REWRITE_BACKEND` resolves to `llm`, and the rule rewriter otherwise. Multi-part questions are also split into `sub_queries`.
+2. `retrieve` searches each sub-query, fuses FAISS `IndexFlatIP` with BM25, boosts pages named by the document TOC when that index exists, and caps how many chunks one page may contribute.
 3. `rerank` reorders the candidate pool. The LLM reranker runs only when configured and available; otherwise a lexical reranker is used.
-4. `grade_documents` filters weak chunks.
-5. `rewrite_query` may run, then retrieval repeats, up to `MAX_QUERY_REWRITES`.
-6. `generate` writes the answer and structured citations. `graph_trace` includes node timings, rewrite count, and the retrieved / reranked / relevant counts.
+4. `grade_documents` filters weak chunks and adds the kept chunks to `evidence_chunks`.
+5. A coverage check looks for uncovered sub-queries and cross-references. `rewrite_query` may run, then retrieval repeats, up to `MAX_RETRIEVAL_HOPS`.
+6. `generate` writes the answer from the accumulated pages and structured citations. `graph_trace` includes node timings, rewrite count, sub-queries, hop count, pages covered, and the retrieved / reranked / relevant counts.
 
 General questions with document context turned off still use `generate_general_answer` and do not search FAISS.
 
 ## Ingestion
 
-`POST /documents` accepts PDF and CSV. PDF pages are extracted with page numbers, split with configurable `CHUNK_SIZE` and `CHUNK_OVERLAP` (defaults 1000 and 200), redacted, embedded, and stored as chunk JSON. The original file is stored beside those chunks. A FAISS index is written per `document_id`.
+`POST /documents` accepts PDF and CSV. PDF pages are extracted with page numbers, split with configurable `CHUNK_SIZE` and `CHUNK_OVERLAP` (defaults 1000 and 200), redacted, embedded, and stored as chunk JSON. Headings are also written to a small TOC file at `toc/{document_id}.json`. Older documents without that file still retrieve normally. The original file is stored beside those chunks. A FAISS index is written per `document_id`.
 
 S3 remains the production object store. `STORAGE_BACKEND=local` writes the same key layout under `LOCAL_STORAGE_DIR` for development and tests.
 

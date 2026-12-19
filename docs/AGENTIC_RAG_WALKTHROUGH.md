@@ -8,11 +8,11 @@ The previous chat path retrieved once and generated. That is enough for a first 
 
 The compiled graph is built in `admin/rag_graph/graph.py`:
 
-1. `contextualize_query`
-2. `retrieve`
+1. `contextualize_query`, which also splits a multi-part question into `sub_queries`
+2. `retrieve` for every active sub-query
 3. `rerank`
-4. `grade_documents`
-5. `rewrite_query` when grading fails and rewrite budget remains
+4. `grade_documents`, which accumulates evidence and checks coverage
+5. `rewrite_query` when coverage is incomplete and hop budget remains
 6. `generate`
 
 `START` always enters `contextualize_query`. After retrieval the graph always runs `rerank` before grading. `generate` always goes to `END`.
@@ -25,9 +25,12 @@ Important fields:
 
 - `question`: the redacted user question
 - `standalone_query`: the string that retrieval actually embeds and scores
+- `sub_queries`: one query for a single fact, or 2-4 focused queries for a multi-part question
 - `conversation_history`: recent turns loaded from MongoDB or the in-memory fallback
 - `retrieved_chunks` / `reranked_chunks` / `graded_chunks` / `relevant_chunks`
+- `evidence_chunks`: relevant chunks kept across hops, deduplicated by document and chunk
 - `rewrite_count` and `max_rewrites`
+- `hop_count`, `max_hops`, `missing_aspects`, `follow_up_query`, and `pages_covered`
 - `retrieval_mode`, `rerank_backend`, and `query_rewrite_backend`
 - `trace`: node names in the order they ran
 - `timings_ms` and `stage_timings`: wall time for each node, accumulated across rewrite loops
@@ -44,11 +47,17 @@ This node reads conversation history and decides whether retrieval is needed. A 
 
 The same node sets `needs_retrieval`. Small-talk turns such as "thanks" skip retrieval and go straight to `generate`. The conditional edge is `route_after_contextualize` in `admin/rag_graph/edges.py`.
 
+It also decomposes the standalone query. `DECOMPOSE_BACKEND=auto` uses the chat model only when a Bedrock chat backend is available. Otherwise `services/query_decompose.py` splits on a second question, or on `and` / `versus` / `compared to` when both sides are substantial. A single-fact question stays one query, so an ordinary turn still does one search. The split is stored in `sub_queries`.
+
 History comes from the existing conversation service. Production uses MongoDB Atlas. Tests set `MONGO_BACKEND=memory`.
 
 ## retrieve
 
-The retrieve node embeds `standalone_query` and calls `retrieve_documents` with both the vector and the query text.
+The retrieve node embeds each active query and calls `retrieve_documents` with both the vector and the query text. On the first hop those queries are `sub_queries`. On a later hop the query is the follow-up reference, such as `Appendix C`.
+
+Hits from every sub-query are merged by `(document_id, chunk_id)`, keeping the stronger fused score. If the document has a TOC file, section hits boost chunks whose page falls inside a matching heading. Documents ingested before the TOC index existed have no such file, and retrieval continues without that boost.
+
+`MAX_CHUNKS_PER_PAGE` (default 2) and a lexical MMR pass then stop one dense page from filling `top_k`. That is what lets page 10, page 100, and page 500 survive together. The same cap runs again after rerank.
 
 `RETRIEVAL_MODE` chooses the ranker:
 
@@ -72,35 +81,45 @@ Embeddings come from Bedrock Titan when `EMBEDDING_BACKEND=bedrock` or when `aut
 
 The node records `reranked_count` and its own timing.
 
+## Section index at ingestion
+
+`process_pdf` looks for short heading lines such as `Appendix C`, `Section 4.2`, or `Schedule D`. `services/toc_index.py` turns those headings into a compact index: heading, page range, keywords, and a short summary. The index is stored at `toc/{document_id}.json` beside the chunk JSON. Each chunk also records `section_heading` in its metadata. CSV uploads do not build a TOC.
+
 ## grade_documents
 
-Reranking still returns the best remaining chunks, even when they are a poor match. The grader marks each reranked chunk relevant or irrelevant.
+Reranking still returns the best remaining chunks, even when they are a poor match. The grader marks each reranked chunk relevant or irrelevant. Newly relevant chunks are appended to `evidence_chunks` instead of replacing the previous hop.
 
 When `GRADE_BACKEND=llm` and a chat model is available, the grader asks the model for YES or NO. Offline runs use a deterministic fallback: a chunk passes if its retrieval score is at least `GRADE_MIN_SCORE` (default 0.18) or its lexical overlap with the query is at least `GRADE_MIN_OVERLAP` (default 0.12). That fallback is what pytest uses, so the rewrite edge is exercised without API keys.
+
+After grading, `services/coverage.py` checks whether the accumulated evidence covers every sub-query and whether a retrieved chunk points at another place, for example `see Appendix C`, `refer to Section 4.2`, `Schedule D`, or `page 500`. A pointer is unresolved until some other evidence chunk actually contains that appendix, section, or page.
+
+`COVERAGE_BACKEND=llm` asks the chat model whether the evidence is sufficient and what follow-up query to run. Offline runs, missing credentials, and model errors use the lexical coverage check. The result is stored as `coverage_ok`, `missing_aspects`, `follow_up_query`, and `pages_covered`.
 
 ## decide_to_generate
 
 This is the conditional edge after grading:
 
-- If `relevant_chunks` is non-empty, go to `generate`.
-- Else if `rewrite_count < max_rewrites` (default 2), go to `rewrite_query`.
-- Else go to `generate` anyway. With no relevant chunks, generate returns the existing no-match answer and does not call the chat model.
+- If `coverage_ok` is true, go to `generate`.
+- Else if `rewrite_count < max_rewrites` and `hop_count < max_hops`, go to `rewrite_query`.
+- Else go to `generate` anyway. With no evidence, generate returns the existing no-match answer and does not call the chat model.
 
-`rewrite_query` increments `rewrite_count`, broadens `standalone_query`, and the graph edges back to `retrieve`. The same backend rules as contextualization apply: an LLM rewrite when one is available, otherwise the rule rewriter that appends the original question, the current query, and a short list of search cues. That is the Agentic RAG loop.
+`MAX_RETRIEVAL_HOPS` defaults to the same value as `MAX_QUERY_REWRITES` (2).
 
-`tests/test_langgraph_rag.py` forces the first retrieval to return an irrelevant low-score chunk, then a relevant chunk on the second call. The assertion is that `rewrite_query` ran and `retrieve` ran twice. `tests/test_hybrid_rerank_rewrite.py` covers hybrid fusion, the lexical and mocked LLM rerankers, LLM query rewrite with a rules fallback, and `graph_trace` timings.
+`rewrite_query` increments `rewrite_count` and `hop_count`, then the graph edges back to `retrieve`. If the first hop already found evidence but a cross-reference is still missing, the next query is that reference. If the first hop found nothing useful, the node uses the same rewrite backends as before: an LLM rewrite when one is available, otherwise the rule rewriter. That is the multi-hop loop.
+
+`tests/test_langgraph_rag.py` forces the first retrieval to return an irrelevant low-score chunk, then a relevant chunk on the second call. The assertion is that `rewrite_query` ran and `retrieve` ran twice. `tests/test_multipage_retrieval.py` covers the page cap, TOC extraction, a question whose facts sit on pages 10, 100, and 500, and a page-10 sentence that sends the second hop to Appendix C on page 500.
 
 ## generate
 
-If relevant chunks exist, generate builds a document context, includes conversation history only for reference resolution, and writes an answer. Citations are formatted in `admin/services/citation_service.py` with `document_id`, `filename`, `page`, `chunk_id`, `score`, and `snippet`. Those objects are returned as both `sources` (Angular) and `citations`.
+If evidence exists, generate sorts it by document and page, labels each source `[Page N]` and the section heading when one is known, and writes an answer. The grounded prompt asks the model to synthesize across those pages and to reconcile a rule on one page with an exception on another. Citations are formatted in `admin/services/citation_service.py` with `document_id`, `filename`, `page`, `chunk_id`, `score`, and `snippet`. Those objects are returned as both `sources` (Angular) and `citations`.
 
 A lightweight grounding check looks for token overlap between the answer and the graded chunks. It is a sanity flag in `graph_trace.grounding_ok`, not a RAGAS score.
 
-When no LLM is configured, generation falls back to an extractive answer taken from the top graded chunk. Production still uses Bedrock when credentials and `LLM_BACKEND` allow it.
+When no LLM is configured, a single-page hit still returns the top chunk. When the evidence spans more than one page, the extractive answer lists each page's snippet under its `[Page N]` label. Production still uses Bedrock when credentials and `LLM_BACKEND` allow it.
 
 ## graph_trace timings
 
-Each node adds its wall time to `timings_ms` and appends `{node, ms}` to `stage_timings`. If a rewrite loop runs `retrieve` twice, `timings_ms.retrieve` is the sum of both visits, while `stage_timings` keeps the individual visits in order. `total_latency_ms` is the sum of the node timings. `POST /chat` returns that object so the Angular inspector can show real node times, the rewrite count, retrieved / reranked / relevant counts, and the standalone query.
+Each node adds its wall time to `timings_ms` and appends `{node, ms}` to `stage_timings`. If a rewrite loop runs `retrieve` twice, `timings_ms.retrieve` is the sum of both visits, while `stage_timings` keeps the individual visits in order. `total_latency_ms` is the sum of the node timings. `POST /chat` returns that object so the Angular inspector can show real node times, the rewrite count, retrieved / reranked / relevant counts, the standalone query, the sub-queries, hop count, pages covered, missing aspects, and TOC hits.
 
 ## Checkpointer and thread_id
 

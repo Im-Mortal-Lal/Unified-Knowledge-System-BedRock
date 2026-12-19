@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-18T14:02:05.292725+00:00",
+  "measured_at": "2026-12-19T14:55:42.410954+00:00",
   "question_count": 100,
   "chunk_count": 20,
   "embedding_backend": "local",
@@ -9,9 +9,9 @@
   "hits_at_3": 95,
   "hits_at_5": 97,
   "retrieval_latency_ms": {
-    "p50": 1.022,
-    "p95": 1.097,
-    "mean": 1.026
+    "p50": 1.015,
+    "p95": 1.115,
+    "mean": 1.028
   },
   "ragas_faithfulness": {
     "measured": false,
@@ -28,7 +28,7 @@
       "question": "What does the ingestion service extract from a PDF before chunking?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.231,
+      "latency_ms": 1.238,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -67,7 +67,7 @@
       "question": "What default character window and overlap does recursive chunking use?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.116,
+      "latency_ms": 1.117,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -106,7 +106,7 @@
       "question": "Which identifiers and fields are stored on each chunk?",
       "recall_at_3": false,
       "recall_at_5": false,
-      "latency_ms": 1.069,
+      "latency_ms": 1.061,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -145,7 +145,7 @@
       "question": "Where does Amazon S3 keep the original uploaded PDF?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.021,
+      "latency_ms": 1.032,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -184,7 +184,7 @@
       "question": "Which MongoDB fields record document ownership?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.996,
+      "latency_ms": 0.995,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -223,7 +223,7 @@
       "question": "Which embedding options can produce query vectors?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.992,
+      "latency_ms": 1.009,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -262,7 +262,7 @@
       "question": "How many dimensions does the local hashing embedder use?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.023,
+      "latency_ms": 1.024,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -301,7 +301,7 @@
       "question": "Why does FAISS IndexFlatIP use L2-normalized vectors?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.999,
+      "latency_ms": 1.1,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -340,7 +340,7 @@
       "question": "How many chunks does the FastAPI chat route request for document questions?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.09,
+      "latency_ms": 1.089,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -379,7 +379,7 @@
       "question": "Which sensitive values are masked before text is embedded?",
       "recall_at_3": false,
       "recall_at_5": false,
-      "latency_ms": 1.024,
+      "latency_ms": 1.011,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -418,7 +418,7 @@
       "question": "When is a standalone search query built relative to the first FAISS lookup?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.107,
+      "latency_ms": 1.127,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -457,7 +457,7 @@
       "question": "How are follow-up questions with pronouns such as its or that rewritten?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.079,
+      "latency_ms": 1.055,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -496,7 +496,7 @@
       "question": "What happens to retrieved chunks before the answer generator is allowed to run?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.113,
+      "latency_ms": 1.063,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -535,7 +535,7 @@
       "question": "What does the rewrite node do if grading rejects every chunk?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.098,
+      "latency_ms": 1.06,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -574,7 +574,7 @@
       "question": "How many rewrite retries are allowed before the loop stops?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.067,
+      "latency_ms": 1.013,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -613,7 +613,7 @@
       "question": "What must generated answers stay grounded in?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.971,
+      "latency_ms": 0.96,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -652,7 +652,7 @@
       "question": "Which fields does each source citation return?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.994,
+      "latency_ms": 0.953,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -691,7 +691,7 @@
       "question": "Which response fields does the Angular client still read?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.063,
+      "latency_ms": 1.049,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -730,7 +730,7 @@
       "question": "Where does LangGraph MemorySaver store node state?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.014,
+      "latency_ms": 0.967,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -769,7 +769,7 @@
       "question": "What does graph trace metadata report after a chat turn?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.015,
+      "latency_ms": 1.005,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -808,7 +808,7 @@
       "question": "Where are FAISS indexes persisted in this project?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.987,
+      "latency_ms": 0.981,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -847,7 +847,7 @@
       "question": "What matching file sits beside each persisted FAISS index?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.034,
+      "latency_ms": 1.043,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -886,7 +886,7 @@
       "question": "What happens if a FAISS file is missing at retrieval time?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.038,
+      "latency_ms": 1.03,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -925,7 +925,7 @@
       "question": "Does IndexFlatIP train a coarse quantizer?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.973,
+      "latency_ms": 0.976,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -964,7 +964,7 @@
       "question": "What does retrieval return for a zero query vector?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.021,
+      "latency_ms": 0.996,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -1003,7 +1003,7 @@
       "question": "When are document vectors cached in process memory?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.011,
+      "latency_ms": 1.007,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1042,7 +1042,7 @@
       "question": "What does clearing the document cache force on the next query?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.048,
+      "latency_ms": 1.063,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1081,7 +1081,7 @@
       "question": "How can a workspace search several document indexes together?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.04,
+      "latency_ms": 1.023,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1120,7 +1120,7 @@
       "question": "Does top-k selection use FAISS search or a Python cosine loop?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.036,
+      "latency_ms": 1.014,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1159,7 +1159,7 @@
       "question": "Which steps are included in the eval harness retrieval latency?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.045,
+      "latency_ms": 1.034,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -1198,7 +1198,7 @@
       "question": "Where are chunk embeddings written in S3?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.967,
+      "latency_ms": 0.968,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1237,7 +1237,7 @@
       "question": "How can local development store the same key layout as S3?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.028,
+      "latency_ms": 1.021,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1276,7 +1276,7 @@
       "question": "Why does the FAISS metadata file repeat the embedding?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.018,
+      "latency_ms": 0.983,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1315,7 +1315,7 @@
       "question": "What kind of scores does the API return after FAISS normalization?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.049,
+      "latency_ms": 1.03,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1354,7 +1354,7 @@
       "question": "What happens if the query vector dimension does not match the index?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.071,
+      "latency_ms": 1.04,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -1393,7 +1393,7 @@
       "question": "What does re-uploading a document create for FAISS?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.994,
+      "latency_ms": 1.013,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1432,7 +1432,7 @@
       "question": "Which chunks does retrieval refuse to mix with a mismatched document_id?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.087,
+      "latency_ms": 1.051,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1471,7 +1471,7 @@
       "question": "If FAISS persistence fails, can S3 chunks still be searched?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.089,
+      "latency_ms": 1.036,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1510,7 +1510,7 @@
       "question": "Why do unit tests build tiny two-dimensional indexes?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.996,
+      "latency_ms": 0.977,
       "retrieved": [
         {
           "filename": "faiss_indexing.pdf",
@@ -1549,7 +1549,7 @@
       "question": "Which pipeline path indexes the sample eval corpus?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.0,
+      "latency_ms": 0.989,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -1588,7 +1588,7 @@
       "question": "Which PDF header must an upload start with?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.0,
+      "latency_ms": 0.972,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1627,7 +1627,7 @@
       "question": "What encoding and header requirements apply to CSV uploads?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.019,
+      "latency_ms": 1.038,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1666,7 +1666,7 @@
       "question": "What is the default maximum upload size, and which setting controls it?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.055,
+      "latency_ms": 1.065,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1705,7 +1705,7 @@
       "question": "How are employee CSV rows prepared before chunking?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.988,
+      "latency_ms": 0.982,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1744,7 +1744,7 @@
       "question": "When does an invalid CSV column count raise an error?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.016,
+      "latency_ms": 0.985,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1822,7 +1822,7 @@
       "question": "What does S3_KMS_KEY_ID change about uploads?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.998,
+      "latency_ms": 0.961,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1861,7 +1861,7 @@
       "question": "Whose files appear in the document listing?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.985,
+      "latency_ms": 0.989,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1900,7 +1900,7 @@
       "question": "What happens if a selected document belongs to another organization?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.051,
+      "latency_ms": 1.028,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -1939,7 +1939,7 @@
       "question": "What does GET / report about the backend?",
       "recall_at_3": false,
       "recall_at_5": true,
-      "latency_ms": 0.963,
+      "latency_ms": 0.966,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -1978,7 +1978,7 @@
       "question": "How many messages can a conversation record keep?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.989,
+      "latency_ms": 1.004,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2017,7 +2017,7 @@
       "question": "Which settings limit chat history sent to the model?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.995,
+      "latency_ms": 1.011,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2056,7 +2056,7 @@
       "question": "How are session identifiers derived from MongoDB?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.995,
+      "latency_ms": 0.974,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2095,7 +2095,7 @@
       "question": "What extra header do cookie-authenticated writes require?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.01,
+      "latency_ms": 1.003,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2134,7 +2134,7 @@
       "question": "How much entropy must a JWT secret contain?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.038,
+      "latency_ms": 0.954,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2173,7 +2173,7 @@
       "question": "When is the in-memory Mongo fallback used?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.048,
+      "latency_ms": 0.985,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2212,7 +2212,7 @@
       "question": "What does production require before conversation storage can start?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.088,
+      "latency_ms": 1.028,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2251,7 +2251,7 @@
       "question": "Where does local object storage write documents and embeddings?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.038,
+      "latency_ms": 1.033,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2290,7 +2290,7 @@
       "question": "Which port does Docker Compose publish for the FastAPI backend?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.026,
+      "latency_ms": 1.019,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2329,7 +2329,7 @@
       "question": "Which API URL does the Angular development server call?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.025,
+      "latency_ms": 1.009,
       "retrieved": [
         {
           "filename": "ingestion_storage.pdf",
@@ -2368,7 +2368,7 @@
       "question": "Which LangGraph node starts every document question?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.009,
+      "latency_ms": 0.983,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -2407,7 +2407,7 @@
       "question": "What decision does contextualize_query make for the current turn?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.031,
+      "latency_ms": 1.027,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2446,7 +2446,7 @@
       "question": "Which small-talk turns can skip FAISS retrieval?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.994,
+      "latency_ms": 0.957,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2485,7 +2485,7 @@
       "question": "What does the retrieve node do with the standalone query?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.024,
+      "latency_ms": 1.005,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2524,7 +2524,7 @@
       "question": "What does grade_documents mark on each chunk?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.975,
+      "latency_ms": 0.938,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -2563,7 +2563,7 @@
       "question": "Where does decide_to_generate send relevant results?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.015,
+      "latency_ms": 1.003,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2602,7 +2602,7 @@
       "question": "Where does decide_to_generate route when no chunk passes grading?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.04,
+      "latency_ms": 1.818,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2641,7 +2641,7 @@
       "question": "What does rewrite_query increment before returning to retrieve?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.047,
+      "latency_ms": 1.166,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2680,7 +2680,7 @@
       "question": "What answer does generate return after max_rewrites failed grades?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.041,
+      "latency_ms": 1.082,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2719,7 +2719,7 @@
       "question": "Which state fields stay on every hop of the TypedDict?",
       "recall_at_3": false,
       "recall_at_5": true,
-      "latency_ms": 1.004,
+      "latency_ms": 1.027,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -2758,7 +2758,7 @@
       "question": "What does offline grading use instead of an LLM judge?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.0,
+      "latency_ms": 1.018,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2797,7 +2797,7 @@
       "question": "Which retrieval score makes the fallback grader treat a chunk as relevant?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.091,
+      "latency_ms": 1.097,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2836,7 +2836,7 @@
       "question": "When is LLM grading used?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.912,
+      "latency_ms": 0.917,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2875,7 +2875,7 @@
       "question": "What does the generate node attach after writing the answer?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.034,
+      "latency_ms": 1.033,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2914,7 +2914,7 @@
       "question": "What does the lightweight grounding check look for?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.996,
+      "latency_ms": 1.015,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2953,7 +2953,7 @@
       "question": "Are MongoDB conversation history and the LangGraph checkpointer stored together?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.091,
+      "latency_ms": 1.094,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -2992,7 +2992,7 @@
       "question": "Which identifier is reused as the checkpointer thread_id?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.073,
+      "latency_ms": 1.01,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3031,7 +3031,7 @@
       "question": "How is SQLite checkpointing enabled?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.947,
+      "latency_ms": 0.961,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3070,7 +3070,7 @@
       "question": "What extra object does the FastAPI response include without dropping older source fields?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.097,
+      "latency_ms": 1.115,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3109,7 +3109,7 @@
       "question": "Whose session history can a follow-up question reuse?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.043,
+      "latency_ms": 1.016,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3148,7 +3148,7 @@
       "question": "How many questions are in the offline eval set?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.991,
+      "latency_ms": 1.012,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3187,7 +3187,7 @@
       "question": "When does Recall@5 count a hit?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.937,
+      "latency_ms": 0.945,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3226,7 +3226,7 @@
       "question": "How does Recall@3 differ from Recall@5?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.973,
+      "latency_ms": 0.967,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3265,7 +3265,7 @@
       "question": "How is p50 retrieval latency computed?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.968,
+      "latency_ms": 0.982,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3304,7 +3304,7 @@
       "question": "Which percentile method is used for p95 retrieval latency?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.06,
+      "latency_ms": 1.052,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3343,7 +3343,7 @@
       "question": "Where does the eval runner write measured retrieval numbers?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.041,
+      "latency_ms": 1.028,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3382,7 +3382,7 @@
       "question": "When is RAGAS faithfulness recorded as not measured?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.997,
+      "latency_ms": 0.995,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3421,7 +3421,7 @@
       "question": "What exact reason string is stored for unmeasured faithfulness?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.007,
+      "latency_ms": 1.057,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3460,7 +3460,7 @@
       "question": "When is end-to-end LLM answer latency left unmeasured?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.989,
+      "latency_ms": 1.01,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3499,7 +3499,7 @@
       "question": "Why does the 100-question run use local hashing embeddings?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.02,
+      "latency_ms": 1.03,
       "retrieved": [
         {
           "filename": "rag_pipeline.pdf",
@@ -3538,7 +3538,7 @@
       "question": "Are gold snippets copied from the sample PDF sentences or paraphrased?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.086,
+      "latency_ms": 1.069,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3577,7 +3577,7 @@
       "question": "Which functions index sample_docs for the eval?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.989,
+      "latency_ms": 1.0,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3616,7 +3616,7 @@
       "question": "What source location does each question name?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.962,
+      "latency_ms": 0.976,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3655,7 +3655,7 @@
       "question": "When is a retrieval miss recorded?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.955,
+      "latency_ms": 0.953,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3694,7 +3694,7 @@
       "question": "When does the harness fail because of dataset size?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.0,
+      "latency_ms": 1.038,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3733,7 +3733,7 @@
       "question": "Which behaviors does pytest cover for this RAG stack?",
       "recall_at_3": false,
       "recall_at_5": false,
-      "latency_ms": 1.026,
+      "latency_ms": 1.012,
       "retrieved": [
         {
           "filename": "conversational_rag.pdf",
@@ -3772,7 +3772,7 @@
       "question": "What does the rewrite-loop test force on the first grade?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.048,
+      "latency_ms": 1.019,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3811,7 +3811,7 @@
       "question": "Which storage backends do FastAPI endpoint tests use instead of live AWS?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.048,
+      "latency_ms": 1.051,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3850,7 +3850,7 @@
       "question": "What must the README Recall@5 number match?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 0.981,
+      "latency_ms": 1.015,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",
@@ -3889,7 +3889,7 @@
       "question": "Where do the historical live Bedrock evaluation files remain?",
       "recall_at_3": true,
       "recall_at_5": true,
-      "latency_ms": 1.085,
+      "latency_ms": 1.027,
       "retrieved": [
         {
           "filename": "evaluation_metrics.pdf",

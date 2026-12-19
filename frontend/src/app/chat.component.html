@@ -188,6 +188,22 @@
               Grounding {{ message.graphTrace.grounding_ok ? 'ok' : 'weak' }}.
             </p>
             <p *ngIf="message.graphTrace.standalone_query" class="trace-meta">Query: {{ message.graphTrace.standalone_query }}</p>
+            <p *ngIf="message.graphTrace.sub_queries?.length" class="trace-meta">
+              Sub-queries: {{ message.graphTrace.sub_queries?.join(' · ') }}
+            </p>
+            <p class="trace-meta">
+              Follow-up hops {{ message.graphTrace.hop_count ?? 0 }}.
+              Pages covered: {{ message.graphTrace.pages_covered?.length ? message.graphTrace.pages_covered?.join(', ') : 'none' }}.
+            </p>
+            <p *ngIf="message.graphTrace.missing_aspects?.length" class="trace-meta">
+              Still missing: {{ message.graphTrace.missing_aspects?.join(', ') }}
+            </p>
+            <p *ngIf="message.graphTrace.toc_hits?.length" class="trace-meta">
+              Section hits:
+              <span *ngFor="let hit of message.graphTrace.toc_hits; let last = last">
+                {{ hit.heading }} ({{ hit.page_start }}<ng-container *ngIf="hit.page_end !== hit.page_start">–{{ hit.page_end }}</ng-container>)<ng-container *ngIf="!last">, </ng-container>
+              </span>
+            </p>
             <p class="trace-meta">
               {{ message.graphTrace.retrieval_mode || 'hybrid' }} retrieval,
               {{ message.graphTrace.rerank_backend || 'lexical' }} rerank,

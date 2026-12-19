@@ -87,6 +87,11 @@ def upload_chunk(document_id, chunk_id, chunk_data):
     _put_bytes(key, json.dumps(chunk_data).encode("utf-8"), "application/json")
 
 
+def upload_toc(document_id, toc):
+    key = f"toc/{document_id}.json"
+    _put_bytes(key, json.dumps(toc).encode("utf-8"), "application/json")
+
+
 def list_documents():
     documents = []
     if resolve_storage_backend() == "local":
@@ -164,6 +169,9 @@ def delete_document_objects(document_id: str) -> None:
                 if child.is_file():
                     child.unlink()
             embedding_dir.rmdir()
+        toc_path = root / "toc" / f"{document_id}.json"
+        if toc_path.exists():
+            toc_path.unlink()
         return
 
     bucket = _bucket_name()
@@ -171,7 +179,7 @@ def delete_document_objects(document_id: str) -> None:
         return
     client = _get_s3_client()
     keys = []
-    for prefix in (f"documents/{document_id}", f"embeddings/{document_id}/"):
+    for prefix in (f"documents/{document_id}", f"embeddings/{document_id}/", f"toc/{document_id}"):
         response = client.list_objects_v2(Bucket=bucket, Prefix=prefix)
         keys.extend(item["Key"] for item in response.get("Contents", []))
     if keys:

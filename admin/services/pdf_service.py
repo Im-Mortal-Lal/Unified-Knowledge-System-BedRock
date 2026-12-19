@@ -57,6 +57,9 @@ def process_pdf(file_bytes, chunk_size=None, chunk_overlap=None):
         for chunk_index, document in enumerate(documents):
             document.metadata = dict(document.metadata or {})
             document.metadata["chunk_index"] = chunk_index
+        from services.toc_index import build_toc
+
+        toc = build_toc(pages, documents)
     finally:
         os.remove(file_path)
 
@@ -64,4 +67,5 @@ def process_pdf(file_bytes, chunk_size=None, chunk_overlap=None):
         "document_id": document_id,
         "pages": pages,
         "chunks": documents,
+        "toc": toc,
     }

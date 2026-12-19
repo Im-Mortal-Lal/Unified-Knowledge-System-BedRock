@@ -4,7 +4,7 @@ Tech stack: Python, FastAPI, LangGraph, FAISS, Amazon S3, MongoDB Atlas, AWS Bed
 
 This repository is the backend and clients for a document question-answering system. You upload PDFs or employee CSVs, the service chunks and indexes them, and chat answers are grounded in retrieved passages with source citations.
 
-The chat path is an explicit LangGraph `StateGraph`. Follow-up questions are rewritten from conversation history, hybrid search fuses FAISS and BM25, a reranker reorders the pool, a grader keeps or rejects the remaining chunks, and a rewrite loop can run before generation. The older FastAPI routes, S3 object layout, MongoDB conversation schema, and Angular response fields are unchanged. The Angular workspace also shows the graph trace, citations, and a document library with upload progress.
+The chat path is an explicit LangGraph `StateGraph`. Follow-up questions are rewritten from conversation history. A multi-part question is split into a few focused searches, hybrid search fuses FAISS and BM25, and a page cap keeps one dense page from crowding out later pages. A grader keeps relevant chunks, and a coverage check can send the graph back for a cross-reference such as an appendix on a distant page. The older FastAPI routes, S3 object layout, MongoDB conversation schema, and Angular response fields are unchanged. The Angular workspace also shows the graph trace, citations, and a document library with upload progress.
 
 ## Architecture
 
@@ -20,10 +20,10 @@ flowchart TD
     R --> Hybrid[FAISS IndexFlatIP plus BM25 RRF]
     Hybrid --> Rerank[rerank]
     Rerank --> Grade[grade_documents]
-    Grade -->|relevant chunks| G
-    Grade -->|no relevant chunks and rewrites left| W[rewrite_query]
+    Grade -->|evidence covers the question| G
+    Grade -->|missing aspect or cross-reference and hops left| W[rewrite_query]
     W --> R
-    Grade -->|rewrite budget exhausted| G
+    Grade -->|hop budget exhausted| G
     G --> Cite[answer plus citations]
     Cite --> API
     Upload[PDF or CSV upload] --> Parse[page-aware parse and chunk]
@@ -42,8 +42,8 @@ These numbers come from `python -m eval.run_eval` on this repository's sample co
 | --- | --- | --- |
 | Recall@5 | 0.97 (97/100) | measured |
 | Recall@3 | 0.95 (95/100) | measured |
-| Retrieval latency p50 | 0.952 ms | measured |
-| Retrieval latency p95 | 1.064 ms | measured |
+| Retrieval latency p50 | 0.997 ms | measured |
+| Retrieval latency p95 | 1.08 ms | measured |
 | RAGAS answer faithfulness | — | not yet measured; requires LLM API credentials |
 | End-to-end LLM answer latency | — | not yet measured; requires LLM API credentials |
 

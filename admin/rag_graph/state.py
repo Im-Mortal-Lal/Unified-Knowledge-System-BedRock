@@ -10,6 +10,7 @@ from typing import Any, TypedDict
 class RAGState(TypedDict, total=False):
     question: str
     standalone_query: str
+    sub_queries: list[str]
     conversation_history: list[dict[str, Any]]
     document_ids: list[str]
     top_k: int
@@ -20,10 +21,20 @@ class RAGState(TypedDict, total=False):
     reranked_chunks: list[dict[str, Any]]
     graded_chunks: list[dict[str, Any]]
     relevant_chunks: list[dict[str, Any]]
+    evidence_chunks: list[dict[str, Any]]
 
     rewrite_count: int
     max_rewrites: int
+    hop_count: int
+    max_hops: int
+    coverage_ok: bool
+    missing_aspects: list[str]
+    follow_up_query: str
+    pages_covered: list[int]
+    toc_hits: list[dict[str, Any]]
     query_rewrite_backend: str
+    decompose_backend: str
+    coverage_backend: str
     retrieval_mode: str
     rerank_backend: str
 

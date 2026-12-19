@@ -133,6 +133,25 @@ def save_toc(document_id: str, sections: list[dict]) -> None:
     upload_toc(document_id, {"document_id": document_id, "sections": sections})
 
 
+def public_toc_sections(document_id: str) -> list[dict]:
+    """Return heading and page range only. Missing TOC files become an empty list."""
+    sections = []
+    for section in load_toc(document_id):
+        if not isinstance(section, dict):
+            continue
+        heading = section.get("heading")
+        if not heading:
+            continue
+        sections.append(
+            {
+                "heading": heading,
+                "page_start": section.get("page_start"),
+                "page_end": section.get("page_end", section.get("page_start")),
+            }
+        )
+    return sections
+
+
 def load_toc(document_id: str) -> list[dict]:
     try:
         payload = json.loads(get_object(f"toc/{document_id}.json").decode("utf-8"))

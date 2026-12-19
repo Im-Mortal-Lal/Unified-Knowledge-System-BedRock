@@ -6,4 +6,5 @@ export interface Source {
   page?: number | string | null;
   score?: number;
   snippet?: string;
+  section_heading?: string;
 }

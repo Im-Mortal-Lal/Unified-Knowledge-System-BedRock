@@ -102,3 +102,87 @@ def test_upload_chat_returns_citations_and_graph_trace(monkeypatch, tmp_path):
     )
     assert follow.status_code == 200, follow.text
     assert "chunk" in follow.json()["graph_trace"]["standalone_query"].lower() or follow.json()["answer"]
+
+    saved = client.get(f"/conversations/{payload['session_id']}", headers=headers)
+    assert saved.status_code == 200, saved.text
+    assistant_messages = [
+        message for message in saved.json()["messages"] if message.get("role") == "assistant"
+    ]
+    assert assistant_messages
+    assert assistant_messages[0]["graph_trace"]["nodes"][0] == "contextualize_query"
+    assert "generate" in assistant_messages[0]["graph_trace"]["nodes"]
+    assert assistant_messages[0]["sources"]
+
+
+def test_saved_conversation_without_graph_trace_still_loads(monkeypatch, tmp_path):
+    client, _api = _client(monkeypatch, tmp_path)
+    headers, _token = _auth_headers(client)
+    created = client.post("/conversations", headers=headers)
+    assert created.status_code == 200, created.text
+    conversation_id = created.json()["session_id"]
+
+    from services.auth_service import UserContext
+    from services.conversation_service import add_exchange, get_conversation
+    from services.mongodb_service import get_conversations_collection
+
+    # Reconstruct the signed-in user from the conversation owner fields.
+    stored = get_conversations_collection().find_one({"session_id": conversation_id})
+    user = UserContext(
+        user_id=stored["owner_id"],
+        organization_id=stored["organization_id"],
+        email="rag.tester@example.invalid",
+    )
+    add_exchange(conversation_id, "Older question", "Older answer", user, sources=[])
+    loaded = get_conversation(conversation_id, user)
+    assistant = next(message for message in loaded["messages"] if message["role"] == "assistant")
+    assert "graph_trace" not in assistant
+
+    response = client.get(f"/conversations/{conversation_id}", headers=headers)
+    assert response.status_code == 200, response.text
+    messages = response.json()["messages"]
+    assert messages[-1]["content"] == "Older answer"
+    assert "graph_trace" not in messages[-1]
+
+
+def test_document_list_exposes_toc_and_legacy_documents_return_empty_sections(monkeypatch, tmp_path):
+    if not any(SAMPLE_DIR.glob("*.pdf")):
+        build_corpus()
+    client, _api = _client(monkeypatch, tmp_path)
+    headers, _token = _auth_headers(client)
+    pdf_bytes = (SAMPLE_DIR / "rag_pipeline.pdf").read_bytes()
+    upload = client.post(
+        "/documents",
+        headers=headers,
+        files={"file": ("rag_pipeline.pdf", BytesIO(pdf_bytes), "application/pdf")},
+    )
+    assert upload.status_code == 200, upload.text
+    document_id = upload.json()["data"]["document_id"]
+
+    listed = client.get("/documents", headers=headers)
+    assert listed.status_code == 200, listed.text
+    documents = listed.json()["documents"]
+    uploaded = next(item for item in documents if item["document_id"] == document_id)
+    assert uploaded["sections"]
+    assert uploaded["sections"][0]["heading"]
+    assert uploaded["sections"][0]["page_start"] == 1
+    assert "summary" not in uploaded["sections"][0]
+
+    from services.document_access_service import _collection
+
+    legacy_id = "legacy-doc-without-toc"
+    owner = _collection().find_one({"document_id": document_id})
+    _collection().insert_one(
+        {
+            "document_id": legacy_id,
+            "filename": "legacy.pdf",
+            "file_type": "pdf",
+            "storage_key": f"documents/{legacy_id}.pdf",
+            "owner_id": owner["owner_id"],
+            "organization_id": owner["organization_id"],
+            "pages": 2,
+            "chunks": 2,
+        }
+    )
+    listed = client.get("/documents", headers=headers)
+    legacy = next(item for item in listed.json()["documents"] if item["document_id"] == legacy_id)
+    assert legacy["sections"] == []

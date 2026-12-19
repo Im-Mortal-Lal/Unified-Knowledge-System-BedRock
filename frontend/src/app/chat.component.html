@@ -41,7 +41,12 @@
         <p class="eyebrow">Workspace</p>
         <h1>Document AI</h1>
       </div>
-      <button class="logout-button" type="button" (click)="logout()">Sign out</button>
+      <div class="brand-actions">
+        <button class="theme-toggle" type="button" (click)="toggleTheme()">
+          {{ theme === 'dark' ? 'Light' : 'Dark' }}
+        </button>
+        <button class="logout-button" type="button" (click)="logout()">Sign out</button>
+      </div>
     </div>
     <button class="new-chat-button" type="button" [disabled]="creatingSession || loadingConversations" (click)="newChat()">
       {{ creatingSession ? 'Creating chat...' : 'New chat' }}
@@ -71,28 +76,44 @@
       <p *ngIf="!loadingDocuments && !documentsError && documents.length === 0" class="document-meta empty-documents">Upload a PDF or employee CSV to start chatting.</p>
       <ul *ngIf="documents.length" class="document-list">
         <li *ngFor="let document of documents" class="document-card">
-          <label>
-            <input
-              type="checkbox"
-              [checked]="selectedDocuments.includes(document.document_id)"
-              (change)="onDocumentSelectionChange(document.document_id, $event)"
-            />
-            <span>
-              <span class="document-name">{{ document.filename }}</span>
-              <span class="document-meta">
-                {{ document.file_type || 'file' }}
-                <ng-container *ngIf="document.pages"> · {{ document.pages }} pages</ng-container>
-                <ng-container *ngIf="document.chunks"> · {{ document.chunks }} chunks</ng-container>
-                <ng-container *ngIf="formatBytes(document.byte_size)"> · {{ formatBytes(document.byte_size) }}</ng-container>
+          <div class="document-card-main">
+            <label>
+              <input
+                type="checkbox"
+                [checked]="selectedDocuments.includes(document.document_id)"
+                (change)="onDocumentSelectionChange(document.document_id, $event)"
+              />
+              <span>
+                <span class="document-name">{{ document.filename }}</span>
+                <span class="document-meta">
+                  {{ document.file_type || 'file' }}
+                  <ng-container *ngIf="document.pages"> · {{ document.pages }} pages</ng-container>
+                  <ng-container *ngIf="document.chunks"> · {{ document.chunks }} chunks</ng-container>
+                  <ng-container *ngIf="formatBytes(document.byte_size)"> · {{ formatBytes(document.byte_size) }}</ng-container>
+                </span>
               </span>
-            </span>
-          </label>
-          <button
-            class="icon-button"
-            type="button"
-            [disabled]="deletingDocumentId === document.document_id"
-            (click)="deleteDocument(document.document_id)"
-          >{{ deletingDocumentId === document.document_id ? '...' : 'Remove' }}</button>
+            </label>
+            <button
+              class="icon-button"
+              type="button"
+              [disabled]="deletingDocumentId === document.document_id"
+              (click)="deleteDocument(document.document_id)"
+            >{{ deletingDocumentId === document.document_id ? '...' : 'Remove' }}</button>
+          </div>
+          <div *ngIf="document.sections?.length" class="section-preview">
+            <button
+              class="section-toggle"
+              type="button"
+              [attr.aria-expanded]="sectionsOpen(document.document_id)"
+              (click)="toggleSections(document.document_id)"
+            >Sections ({{ document.sections?.length }})</button>
+            <ul *ngIf="sectionsOpen(document.document_id)" class="section-list">
+              <li *ngFor="let section of document.sections">
+                <span class="section-heading">{{ section.heading }}</span>
+                <span class="page-pill">{{ pageRange(section) }}</span>
+              </li>
+            </ul>
+          </div>
         </li>
       </ul>
     </section>
@@ -148,27 +169,51 @@
         <p class="empty-copy">Upload a PDF, leave it checked, and ask about a page, policy, or definition.</p>
       </div>
 
-      <article *ngFor="let message of messages" class="message-row" [class.user]="message.role === 'user'" [class.assistant]="message.role === 'assistant'">
+      <article *ngFor="let message of messages; let messageIndex = index" class="message-row" [class.user]="message.role === 'user'" [class.assistant]="message.role === 'assistant'">
         <div class="message-bubble">
           <div class="message-role">{{ message.role === 'user' ? 'You' : 'Assistant' }}</div>
-          <div *ngIf="message.role === 'assistant'; else plainUserMessage" class="markdown-body" [innerHTML]="renderMarkdown(message.content)"></div>
+          <div
+            *ngIf="message.role === 'assistant'; else plainUserMessage"
+            class="markdown-body"
+            [innerHTML]="renderMarkdown(message.content)"
+            (click)="onAssistantClick($event, message, messageIndex)"
+          ></div>
           <ng-template #plainUserMessage>
             <div class="message-content">{{ message.content }}</div>
           </ng-template>
 
           <div *ngIf="message.sources?.length" class="sources-block">
-            <div class="sources-label">Sources</div>
-            <ul class="source-list">
-              <li *ngFor="let source of message.sources" class="source-card">
-                <div class="source-name">{{ source.filename || source.document_id }}</div>
-                <div class="source-meta">
-                  <span *ngIf="source.page !== undefined && source.page !== null">Page {{ source.page }}</span>
-                  <span *ngIf="source.chunk_id"> · {{ source.chunk_id }}</span>
-                  <span *ngIf="source.score !== undefined"> · score {{ source.score | number:'1.2-2' }}</span>
-                </div>
-                <div *ngIf="source.snippet" class="source-meta">{{ source.snippet }}</div>
-              </li>
-            </ul>
+            <div class="sources-label">Evidence</div>
+            <section *ngFor="let group of groupedSources(message)" class="source-group">
+              <div class="source-name">{{ group.filename }}</div>
+              <div class="page-badges">
+                <button
+                  *ngFor="let pageGroup of group.pages"
+                  type="button"
+                  class="page-badge"
+                  (click)="activateCitation(messageIndex, message, pageGroup.page)"
+                >{{ pageBadge(pageGroup.page) }}</button>
+              </div>
+              <ng-container *ngFor="let pageGroup of group.pages">
+                <details
+                  *ngFor="let source of pageGroup.sources"
+                  class="source-card"
+                  [class.highlighted]="highlightedCitation === citationId(messageIndex, source)"
+                  [id]="citationId(messageIndex, source)"
+                  [open]="highlightedCitation === citationId(messageIndex, source)"
+                >
+                  <summary>
+                    <span class="page-pill">{{ pageBadge(source.page) }}</span>
+                    <span *ngIf="source.section_heading">{{ source.section_heading }}</span>
+                  </summary>
+                  <div class="source-meta">
+                    {{ group.filename }}
+                    <span *ngIf="source.score !== undefined"> · score {{ source.score | number:'1.2-2' }}</span>
+                  </div>
+                  <p *ngIf="source.snippet" class="source-snippet">{{ source.snippet }}</p>
+                </details>
+              </ng-container>
+            </section>
           </div>
 
           <details *ngIf="message.graphTrace" class="trace-panel">

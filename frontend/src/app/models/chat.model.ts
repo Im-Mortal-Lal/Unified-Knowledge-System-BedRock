@@ -45,5 +45,6 @@ export interface ChatMessage {
   content: string;
   sources?: Source[];
   graphTrace?: GraphTrace;
+  graph_trace?: GraphTrace;
   timestamp?: Date | string;
 }

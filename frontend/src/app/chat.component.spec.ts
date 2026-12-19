@@ -155,4 +155,102 @@ describe('ChatComponent conversations', () => {
     expect(component.chatError).toContain('Select at least one document');
     fixture.destroy();
   });
+
+  it('restores the LangGraph trace when a saved chat is reopened', () => {
+    localStorage.setItem('active-chat-session', sessionId);
+    api.getConversations.and.returnValue(of({
+      conversations: [{
+        session_id: sessionId,
+        conversation_id: sessionId,
+        title: 'Saved conversation',
+        created_at: createdAt,
+        updated_at: createdAt
+      }]
+    }));
+    api.getConversation.and.returnValue(of({
+      session_id: sessionId,
+      conversation_id: sessionId,
+      title: 'Saved conversation',
+      created_at: createdAt,
+      updated_at: createdAt,
+      messages: [
+        { role: 'user', content: 'Saved question' },
+        {
+          role: 'assistant',
+          content: 'Saved answer [Page 12]',
+          graph_trace: {
+            nodes: ['contextualize_query', 'retrieve', 'generate'],
+            hop_count: 1,
+            sub_queries: ['saved aspect'],
+            pages_covered: [4, 12],
+            toc_hits: [{ heading: 'Appendix C', page_start: 12, page_end: 12 }],
+            total_latency_ms: 3.2,
+            retrieved_count: 4,
+            reranked_count: 2,
+            relevant_count: 2
+          }
+        }
+      ]
+    }));
+    const fixture = TestBed.createComponent(ChatComponent);
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Sub-queries: saved aspect');
+    expect(text).toContain('Follow-up hops 1');
+    expect(text).toContain('Pages covered: 4, 12');
+    expect(text).toContain('Appendix C');
+    fixture.destroy();
+  });
+
+  it('shows extracted sections on a document card', () => {
+    documents.loadDocuments.and.returnValue(of([{
+      document_id: 'manual',
+      filename: 'manual.pdf',
+      file_type: 'pdf',
+      sections: [{ heading: 'Appendix C', page_start: 10, page_end: 12 }]
+    }]));
+    const fixture = TestBed.createComponent(ChatComponent);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.section-toggle') as HTMLButtonElement;
+    expect(button.textContent).toContain('Sections (1)');
+    button.click();
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Appendix C');
+    expect(text).toContain('p. 10–12');
+    fixture.destroy();
+  });
+
+  it('highlights the matching evidence card when a page badge is clicked', () => {
+    const fixture = TestBed.createComponent(ChatComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.newChat();
+    chat.sendMessage.and.returnValue(of({
+      answer: 'See [Page 500].',
+      sources: [{
+        document_id: 'manual',
+        filename: 'manual.pdf',
+        page: 500,
+        chunk_id: 'c500',
+        score: 0.4,
+        snippet: 'Executive severance',
+        section_heading: 'Appendix C'
+      }],
+      session_id: sessionId,
+      conversation_id: sessionId
+    }));
+    component.currentQuestion = 'What is the severance?';
+    component.submitQuestion();
+    fixture.detectChanges();
+    const badge = fixture.nativeElement.querySelector('.page-badge') as HTMLButtonElement;
+    expect(badge.textContent).toContain('p. 500');
+    badge.click();
+    fixture.detectChanges();
+    const card = fixture.nativeElement.querySelector('.source-card.highlighted') as HTMLDetailsElement;
+    expect(card).not.toBeNull();
+    expect(card.open).toBeTrue();
+    expect(card.textContent).toContain('Executive severance');
+    fixture.destroy();
+  });
 });

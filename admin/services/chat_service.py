@@ -161,6 +161,12 @@ def _extractive_answer(question, results):
         heading = (result.get("metadata") or {}).get("section_heading")
         label = f"[Page {page}]" if page is not None else "[Page unknown]"
         heading_text = str(heading or "")
+        snippet_lines = [line.strip() for line in snippet.splitlines() if line.strip()]
+        if heading_text and snippet_lines and snippet_lines[0].lower() == heading_text.lower():
+            snippet_lines = snippet_lines[1:]
+        if page is not None and snippet_lines and snippet_lines[0].lower() == f"page {page}":
+            snippet_lines = snippet_lines[1:]
+        snippet = " ".join(snippet_lines) or snippet
         if (
             heading_text
             and not heading_text.lower().startswith("page ")

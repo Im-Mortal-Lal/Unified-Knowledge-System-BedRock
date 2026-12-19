@@ -111,9 +111,19 @@ def list_accessible_documents(user):
             "pages": record.get("pages"),
             "chunks": record.get("chunks"),
             "byte_size": record.get("byte_size"),
+            "sections": _document_sections(record["document_id"]),
         }
         for record in records
     ]
+
+
+def _document_sections(document_id):
+    try:
+        from services.toc_index import public_toc_sections
+
+        return public_toc_sections(document_id)
+    except Exception:
+        return []
 
 
 def delete_accessible_document(document_id, user) -> bool:

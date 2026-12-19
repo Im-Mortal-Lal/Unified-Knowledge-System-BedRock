@@ -43,6 +43,9 @@ def format_citation(result: dict) -> dict:
         "score": float(result.get("score") or 0.0),
         "snippet": snippet,
     }
+    heading = (result.get("metadata") or {}).get("section_heading")
+    if heading:
+        citation["section_heading"] = redact_sensitive_data(str(heading))
     if result.get("citation_label"):
         citation["citation_label"] = result["citation_label"]
     if result.get("grade") is not None:

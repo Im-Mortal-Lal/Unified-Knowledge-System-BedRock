@@ -729,6 +729,7 @@ async def chat(data: ChatRequest, request: Request):
                 answer=result["answer"],
                 user=user,
                 sources=result.get("sources", []),
+                graph_trace=result.get("graph_trace"),
             )
         except ValueError:
             raise HTTPException(

@@ -11,8 +11,20 @@ import { DocumentService } from './core/services/document.service';
 import { ApiService } from './core/services/api.service';
 import { AuthService } from './core/services/auth.service';
 import { ChatMessage, GraphTrace } from './models/chat.model';
-import { Document } from './models/document.model';
+import { Document, DocumentSection } from './models/document.model';
+import { Source } from './models/source.model';
 import { Conversation } from './models/conversation.model';
+
+interface SourcePageGroup {
+  page: number | string | null;
+  sources: Source[];
+}
+
+interface SourceDocumentGroup {
+  documentId: string;
+  filename: string;
+  pages: SourcePageGroup[];
+}
 
 interface ChatSession {
   id: string;
@@ -60,6 +72,9 @@ export class ChatComponent implements OnInit {
   chatError = '';
   historyError = '';
   deletingSessionId: string | null = null;
+  theme: 'light' | 'dark' = 'light';
+  expandedDocuments = new Set<string>();
+  highlightedCitation: string | null = null;
   private readonly destroyRef = inject(DestroyRef);
 
   constructor(
@@ -79,6 +94,7 @@ export class ChatComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.applyTheme(localStorage.getItem('document-ai-theme') === 'dark' ? 'dark' : 'light');
     this.authService.sessionExpired$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
@@ -152,7 +168,105 @@ export class ChatComponent implements OnInit {
       USE_PROFILES: { html: true },
       ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel):|[^a-z]|[#/?])/i
     });
-    return this.sanitizer.bypassSecurityTrustHtml(sanitized);
+    const withPageRefs = sanitized.replace(
+      /\[Page (\d+)\]/g,
+      '<button type="button" class="page-ref" data-page="$1">p. $1</button>'
+    );
+    return this.sanitizer.bypassSecurityTrustHtml(withPageRefs);
+  }
+
+  toggleTheme(): void {
+    this.applyTheme(this.theme === 'dark' ? 'light' : 'dark');
+  }
+
+  private applyTheme(theme: 'light' | 'dark'): void {
+    this.theme = theme;
+    document.documentElement.dataset['theme'] = theme;
+    localStorage.setItem('document-ai-theme', theme);
+  }
+
+  toggleSections(documentId: string): void {
+    const next = new Set(this.expandedDocuments);
+    if (next.has(documentId)) {
+      next.delete(documentId);
+    } else {
+      next.add(documentId);
+    }
+    this.expandedDocuments = next;
+  }
+
+  sectionsOpen(documentId: string): boolean {
+    return this.expandedDocuments.has(documentId);
+  }
+
+  pageRange(section: DocumentSection): string {
+    const start = section.page_start;
+    const end = section.page_end ?? start;
+    if (start == null) {
+      return 'pages unknown';
+    }
+    if (end == null || end === start) {
+      return `p. ${start}`;
+    }
+    return `p. ${start}–${end}`;
+  }
+
+  groupedSources(message: ChatMessage): SourceDocumentGroup[] {
+    const groups: SourceDocumentGroup[] = [];
+    for (const source of message.sources ?? []) {
+      const documentId = source.document_id || source.filename || 'document';
+      let documentGroup = groups.find((group) => group.documentId === documentId);
+      if (!documentGroup) {
+        documentGroup = {
+          documentId,
+          filename: source.filename || source.document_id || 'Document',
+          pages: []
+        };
+        groups.push(documentGroup);
+      }
+      const page = source.page ?? null;
+      let pageGroup = documentGroup.pages.find((group) => group.page === page);
+      if (!pageGroup) {
+        pageGroup = { page, sources: [] };
+        documentGroup.pages.push(pageGroup);
+      }
+      pageGroup.sources.push(source);
+    }
+    return groups;
+  }
+
+  pageBadge(page: number | string | null | undefined): string {
+    return page === null || page === undefined || page === '' ? 'p. ?' : `p. ${page}`;
+  }
+
+  citationId(messageIndex: number, source: Source): string {
+    return `cite-${messageIndex}-${source.document_id || 'doc'}-${source.page ?? 'x'}-${source.chunk_id || 'chunk'}`;
+  }
+
+  activateCitation(messageIndex: number, message: ChatMessage, page: number | string | null | undefined): void {
+    const sources = message.sources ?? [];
+    const source = sources.find((item) => String(item.page ?? '') === String(page ?? ''));
+    if (!source) {
+      return;
+    }
+    const id = this.citationId(messageIndex, source);
+    this.highlightedCitation = id;
+    const card = document.getElementById(id);
+    card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (card instanceof HTMLDetailsElement) {
+      card.open = true;
+    }
+  }
+
+  onAssistantClick(event: MouseEvent, message: ChatMessage, messageIndex: number): void {
+    const target = event.target as HTMLElement | null;
+    const button = target?.closest?.('.page-ref') as HTMLElement | null;
+    const page = button?.dataset?.['page'];
+    if (!page) {
+      return;
+    }
+    event.preventDefault();
+    this.activateCitation(messageIndex, message, page);
   }
 
   loadDocuments(): void {
@@ -395,6 +509,7 @@ export class ChatComponent implements OnInit {
     session.title = conversation.title;
     session.messages = conversation.messages.map((message) => ({
       ...message,
+      graphTrace: message.graphTrace ?? message.graph_trace,
       timestamp: message.timestamp ? new Date(message.timestamp) : undefined
     }));
     session.loaded = true;
@@ -459,7 +574,10 @@ export class ChatComponent implements OnInit {
 
   private buildHistoryTitle(question: string): string {
     const trimmed = question.trim();
-    return trimmed.substring(0, 60);
+    if (trimmed.length <= 80) {
+      return trimmed;
+    }
+    return `${trimmed.slice(0, 77).trimEnd()}...`;
   }
 
   private sortSessionsByUpdatedAt(): void {

@@ -216,7 +216,8 @@ def add_message(
     role,
     content,
     user,
-    sources=None
+    sources=None,
+    graph_trace=None,
 ):
 
     collection = get_conversations_collection()
@@ -242,6 +243,10 @@ def add_message(
     if sources is not None:
 
         message["sources"] = sources
+
+    if graph_trace is not None:
+
+        message["graph_trace"] = graph_trace
 
     result = collection.update_one(
 
@@ -277,7 +282,7 @@ def add_message(
         )
 
 
-def add_exchange(conversation_id, question, answer, user, sources=None):
+def add_exchange(conversation_id, question, answer, user, sources=None, graph_trace=None):
     now = _now()
     user_message = {
         "message_id": str(uuid.uuid4()),
@@ -293,6 +298,8 @@ def add_exchange(conversation_id, question, answer, user, sources=None):
     }
     if sources is not None:
         assistant_message["sources"] = sources
+    if graph_trace is not None:
+        assistant_message["graph_trace"] = graph_trace
 
     collection = get_conversations_collection()
     object_id = _parse_conversation_id(conversation_id)
@@ -333,7 +340,7 @@ def add_exchange(conversation_id, question, answer, user, sources=None):
         {
             "$set": {
                 "session_id": conversation_id,
-                "title": question[:60],
+                "title": question if len(question) <= 80 else question[:77].rstrip() + "...",
                 "updated_at": now,
             }
         },

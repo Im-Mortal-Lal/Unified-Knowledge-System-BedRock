@@ -3,7 +3,7 @@ import logging
 
 import numpy as np
 
-from services.faiss_store import persist_document_index
+from services.faiss_store import index_matches_chunks, persist_document_index
 from services.hybrid_retrieval import rank_chunks
 from services.s3_service import get_object, list_embedding_objects
 
@@ -47,7 +47,8 @@ def load_document_embeddings(document_id):
     _embedding_cache[document_id] = chunks
     if chunks:
         try:
-            persist_document_index(document_id, chunks)
+            if not index_matches_chunks(document_id, chunks):
+                persist_document_index(document_id, chunks)
         except Exception as exc:
             logger.warning("Unable to persist a FAISS index (%s)", type(exc).__name__)
     return chunks
@@ -58,6 +59,12 @@ def clear_document_cache(document_id=None):
         _embedding_cache.clear()
         return
     _embedding_cache.pop(document_id, None)
+    try:
+        from services.faiss_store import delete_document_index
+
+        delete_document_index(document_id)
+    except Exception as exc:
+        logger.warning("Unable to delete a FAISS index (%s)", type(exc).__name__)
 
 
 def retrieve_documents(query_embedding, document_ids, top_k=5, query_text=None):

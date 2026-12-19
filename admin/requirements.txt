@@ -4,6 +4,8 @@ python-multipart
 
 boto3
 pypdf
+pdfplumber
+sentence-transformers
 
 langchain
 langchain-aws

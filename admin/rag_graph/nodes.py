@@ -171,7 +171,7 @@ def rerank(state: RAGState) -> dict:
         {
             "reranked_chunks": ranked,
             "reranked_count": len(ranked),
-            "rerank_backend": resolve_rerank_backend(),
+            "rerank_backend": (ranked[0].get("rerank_backend") if ranked else resolve_rerank_backend()),
         },
     )
 
@@ -302,9 +302,12 @@ def generate(state: RAGState) -> dict:
             },
         )
 
+    from services.parent_context import expand_parent_context
+
     citations = format_citations(chunks)
-    answer = chat_service.generate_grounded_answer(question, chunks, history)
-    grounding_ok = chat_service.lightweight_grounding_check(answer, chunks)
+    generation_chunks = expand_parent_context(chunks)
+    answer = chat_service.generate_grounded_answer(question, generation_chunks, history)
+    grounding_ok = chat_service.lightweight_grounding_check(answer, generation_chunks)
     return _with_timing(
         state,
         "generate",

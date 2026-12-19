@@ -32,22 +32,25 @@ flowchart TD
     Embed --> FAISS
 ```
 
-Ingestion still writes the original file and chunk JSON to S3. Retrieval loads those chunks, persists a per-document FAISS index under `data/faiss`, and by default fuses FAISS inner-product ranks with a pure-Python BM25 rank using Reciprocal Rank Fusion. `RETRIEVAL_MODE` can switch that path to vector-only or BM25-only. The reranker then reorders the pool before grading. If AWS credentials are missing, embeddings fall back to a deterministic local hasher, query rewrite falls back to rules, and reranking falls back to a lexical scorer, so indexing, tests, and the offline eval can run without paid keys.
+Ingestion still writes the original file and chunk JSON to S3. PDF pages are read with table-aware extraction when `pdfplumber` is available, then split into parent and child chunks. Each child is indexed with a filename, heading, and page header. Retrieval loads those chunks, searches the persisted per-document FAISS index under `data/faiss`, and by default fuses FAISS inner-product ranks with a pure-Python BM25 rank using Reciprocal Rank Fusion. `RETRIEVAL_MODE` can switch that path to vector-only or BM25-only. The reranker then reorders the pool before grading. Generation expands a matched child to its parent text and cites the child snippet. If AWS credentials are missing, embeddings fall back to a deterministic local hasher, query rewrite falls back to rules, and reranking falls back to a lexical scorer, so indexing, tests, and the offline eval can run without paid keys. A cached cross-encoder is used only when `RERANK_BACKEND` selects it or `auto` finds the weights already on disk.
 
 ## Measured results
 
 These numbers come from `python -m eval.run_eval` on this repository's sample corpus. The runner indexed five generated PDFs through the same parse, chunk, and embed path used by the API, then scored 100 questions with hybrid FAISS plus BM25 retrieval. Embeddings were the local hashing fallback. Retrieval latency is query embedding plus hybrid ranking only. The reranker and chat model are not part of this retrieval timer.
 
-| Metric | Result | Status |
-| --- | --- | --- |
-| Recall@5 | 0.97 (97/100) | measured |
-| Recall@3 | 0.95 (95/100) | measured |
-| Retrieval latency p50 | 0.997 ms | measured |
-| Retrieval latency p95 | 1.08 ms | measured |
-| RAGAS answer faithfulness | — | not yet measured; requires LLM API credentials |
-| End-to-end LLM answer latency | — | not yet measured; requires LLM API credentials |
+The before column is the baseline measured at `2026-12-19T15:53:40.983468+00:00`, before parent-child chunking. The after column is the run saved at `2026-12-19T16:01:25.900213+00:00`.
 
-The raw JSON is in `results/retrieval_eval.json` and `results/retrieval_eval_summary.json`. Do not treat the retrieval latency as chat latency: reranking, generation, HTTP, and MongoDB writes were not part of that timer.
+| Metric | Before | After | Status |
+| --- | --- | --- | --- |
+| Recall@5 | 0.97 (97/100) | 0.98 (98/100) | measured |
+| Recall@3 | 0.95 (95/100) | 0.94 (94/100) | measured |
+| MRR | 0.8929 | 0.9207 | measured |
+| Retrieval latency p50 | 1.014 ms | 1.167 ms | measured |
+| Retrieval latency p95 | 1.129 ms | 1.243 ms | measured |
+| RAGAS answer faithfulness | — | — | not yet measured; requires LLM API credentials |
+| End-to-end LLM answer latency | — | — | not yet measured; requires LLM API credentials |
+
+The raw JSON is in `results/retrieval_eval.json` and `results/retrieval_eval_summary.json`. Do not treat the retrieval latency as chat latency: reranking, generation, HTTP, and MongoDB writes were not part of that timer. The same run also scored a separate 9-question harder split: Recall@5 0.6667 (6/9), MRR 0.6389. That split does not change the 100-question score.
 
 A separate live Bedrock evaluation from an earlier 33-question run is still stored under `evaluation/`. That run used a different document set and is not the source of the table above.
 
@@ -113,7 +116,7 @@ python -m eval.run_eval
 
 `pytest` covers PDF page metadata and chunking, FAISS and hybrid ranking, citation formatting, history contextualization, the rerank node, the LangGraph rewrite loop, FastAPI chat with local storage and in-memory MongoDB, and the 100-question harness.
 
-`python -m eval.run_eval` rebuilds `eval/sample_docs` if needed, scores Recall@3 and Recall@5, records p50/p95 retrieval latency, and writes `results/`. Faithfulness stays unmeasured unless a later run actually calls an LLM judge.
+`python -m eval.run_eval` rebuilds `eval/sample_docs` if needed, scores Recall@3, Recall@5, and MRR on the original 100 questions, records p50/p95 retrieval latency, and writes the harder split beside that score in `results/`. Faithfulness stays unmeasured unless a later run actually calls an LLM judge.
 
 ## Learning the graph
 

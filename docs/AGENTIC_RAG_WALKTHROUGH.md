@@ -65,7 +65,9 @@ Hits from every sub-query are merged by `(document_id, chunk_id)`, keeping the s
 - `vector` keeps FAISS only.
 - `bm25` keeps the keyword scorer only.
 
-BM25 lives in `admin/services/hybrid_retrieval.py`. It does not download a search package, so Windows PowerShell and offline pytest can run it. Per-document FAISS indexes are still written under `FAISS_INDEX_DIR`. Callers that omit `query_text` still get the original FAISS ranking.
+BM25 lives in `admin/services/hybrid_retrieval.py`. It does not download a search package, so Windows PowerShell and offline pytest can run it. Callers that omit `query_text` still get the original FAISS ranking.
+
+Retrieval and ranking run on child chunks. `retrieve_documents` loads the stored chunk JSON, then searches the persisted per-document `IndexFlatIP` files under `FAISS_INDEX_DIR` with `search_persisted`. The first load writes a missing index, and a stale index is rebuilt when the stored chunk ids no longer match. Loaded indexes stay in process memory until `clear_document_cache(document_id)` or document delete removes the files. If a persisted index cannot be read, ranking falls back to building an in-memory index from the loaded vectors.
 
 RRF scores are small fractions. The chunk `score` used by the grader and by citations stays the FAISS cosine (or the BM25 score in BM25-only mode). The fused value is stored separately as `rrf_score`, and the result order follows RRF.
 
@@ -75,13 +77,21 @@ Embeddings come from Bedrock Titan when `EMBEDDING_BACKEND=bedrock` or when `aut
 
 `rerank` is an explicit node between `retrieve` and `grade_documents`, so it appears in `graph_trace.nodes`.
 
-`RERANK_BACKEND=auto` uses the chat model only when Bedrock is the configured LLM and AWS credentials exist. Otherwise, and on any model error, `services/rerank.py` runs a deterministic lexical reranker. That scorer combines query-token coverage, lexical overlap, an exact-phrase bonus, the retrieval score, and the fused RRF score. It writes `rerank_score` and leaves the original `score` in place so grading thresholds still apply.
+`RERANK_BACKEND` accepts `auto`, `cross_encoder`, `llm`, or `lexical`.
+
+`cross_encoder` scores each `(query, chunk)` pair with `sentence-transformers`. The default model is `cross-encoder/ms-marco-MiniLM-L-6-v2`, and `CROSS_ENCODER_MODEL` can point at another model such as `BAAI/bge-reranker-base`. The model is loaded only when that backend is selected. Offline pytest does not download weights unless `CROSS_ENCODER_ALLOW_DOWNLOAD=1`. If the package or the cached weights are missing, or the model raises, rerank falls back to the LLM or lexical path.
+
+`auto` uses a cross-encoder only when the package is installed and the weights are already cached, or when downloads are explicitly allowed. Otherwise it uses the chat model only when Bedrock is the configured LLM and AWS credentials exist. The lexical reranker is the offline default. That scorer combines query-token coverage, lexical overlap, an exact-phrase bonus, the retrieval score, and the fused RRF score. It writes `rerank_score` and leaves the original `score` in place so grading thresholds still apply.
 
 `RERANK_BACKEND=llm` asks the model to return chunk ids, best first. Unknown ids are ignored. An empty or failed response falls back to the lexical reranker.
 
-The node records `reranked_count` and its own timing.
+The node records `reranked_count`, the active `rerank_backend`, and its own timing. `graph_trace.rerank_backend` is the backend that actually scored the returned chunks.
 
 ## Section index at ingestion
+
+PDF text is extracted with `pdfplumber` when that package is installed. Tables are appended as Markdown rows so a value stays on the same line as its column headers. If `pdfplumber` is missing or fails, extraction falls back to `pypdf`.
+
+The default ingestion path then builds parent-child chunks. `PARENT_CHUNK_SIZE` defaults to 1400 characters. `CHILD_CHUNK_SIZE` defaults to 400, with `CHILD_CHUNK_OVERLAP` default 80. Each child stores `parent_id` and `parent_text`. The indexed child text starts with a contextual header of filename, section heading, and page number. `raw_text` keeps the clean child snippet for citations. Callers that pass an explicit `chunk_size` still use the older flat splitter, and those chunks also receive the contextual header. Legacy stored chunks without `parent_id` continue to retrieve and generate as before.
 
 `process_pdf` looks for short heading lines such as `Appendix C`, `Section 4.2`, or `Schedule D`. `services/toc_index.py` turns those headings into a compact index: heading, page range, keywords, and a short summary. The index is stored at `toc/{document_id}.json` beside the chunk JSON. Each chunk also records `section_heading` in its metadata. CSV uploads do not build a TOC.
 
@@ -111,7 +121,7 @@ This is the conditional edge after grading:
 
 ## generate
 
-If evidence exists, generate sorts it by document and page, labels each source `[Page N]` and the section heading when one is known, and writes an answer. The grounded prompt asks the model to synthesize across those pages and to reconcile a rule on one page with an exception on another. Citations are formatted in `admin/services/citation_service.py` with `document_id`, `filename`, `page`, `chunk_id`, `score`, and `snippet`. Those objects are returned as both `sources` (Angular) and `citations`.
+If evidence exists, generate sorts it by document and page, labels each source `[Page N]` and the section heading when one is known, and writes an answer. Citations are formatted from the matched child chunks, using `raw_text` when it is present, so the snippet stays tied to the filename, page, and child passage. Before the answer is written, `expand_parent_context` replaces each child with its parent text and keeps a shared parent only once. Flat chunks without `parent_id` pass through unchanged. The grounded prompt asks the model to synthesize across those pages and to reconcile a rule on one page with an exception on another. Citations are formatted in `admin/services/citation_service.py` with `document_id`, `filename`, `page`, `chunk_id`, `score`, and `snippet`. Those objects are returned as both `sources` (Angular) and `citations`.
 
 A lightweight grounding check looks for token overlap between the answer and the graded chunks. It is a sanity flag in `graph_trace.grounding_ok`, not a RAGAS score.
 

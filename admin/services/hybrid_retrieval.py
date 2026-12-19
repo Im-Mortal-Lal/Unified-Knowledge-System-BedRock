@@ -12,7 +12,7 @@ import math
 import os
 import re
 
-from services.faiss_store import search_vectors
+from services.faiss_store import index_matches_chunks, search_persisted, search_vectors
 
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
@@ -92,7 +92,19 @@ def _copy_result(chunk: dict, **extra) -> dict:
 
 
 def _vector_rank(query_embedding, chunks: list[dict], limit: int) -> list[dict]:
-    ranked = search_vectors(query_embedding, chunks, top_k=limit)
+    document_ids = []
+    for chunk in chunks:
+        document_id = chunk.get("document_id")
+        if document_id and document_id not in document_ids:
+            document_ids.append(document_id)
+    ranked = []
+    if document_ids and all(
+        index_matches_chunks(document_id, [chunk for chunk in chunks if chunk.get("document_id") == document_id])
+        for document_id in document_ids
+    ):
+        ranked = search_persisted(document_ids, query_embedding, top_k=limit)
+    if not ranked:
+        ranked = search_vectors(query_embedding, chunks, top_k=limit)
     results = []
     for chunk in ranked:
         results.append(

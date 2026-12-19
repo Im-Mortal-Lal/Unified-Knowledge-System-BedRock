@@ -25,7 +25,7 @@ def process_document(
     record_count = None
     if extension == "pdf":
         try:
-            result = process_pdf(file_bytes)
+            result = process_pdf(file_bytes, filename=filename)
         except PdfReadError as exc:
             raise InvalidDocumentError("The PDF could not be parsed.") from exc
         document_id = result["document_id"]
@@ -40,6 +40,11 @@ def process_document(
 
     for document in documents:
         document.page_content = redact_sensitive_data(document.page_content)
+        metadata = dict(document.metadata or {})
+        for key in ("raw_text", "parent_text", "contextual_header", "section_heading"):
+            if metadata.get(key):
+                metadata[key] = redact_sensitive_data(str(metadata[key]))
+        document.metadata = metadata
 
     toc = []
     if extension == "pdf":

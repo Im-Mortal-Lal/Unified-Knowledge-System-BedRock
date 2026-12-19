@@ -34,7 +34,9 @@ def snippet_from_text(text: str, limit: int = SNIPPET_CHARS) -> str:
 
 def format_citation(result: dict) -> dict:
     filename = redact_sensitive_data(result.get("filename") or "")
-    snippet = redact_sensitive_data(snippet_from_text(result.get("text") or ""))
+    metadata = result.get("metadata") or {}
+    display = metadata.get("raw_text") or result.get("child_text") or result.get("text") or ""
+    snippet = redact_sensitive_data(snippet_from_text(display))
     citation = {
         "document_id": result.get("document_id"),
         "chunk_id": result.get("chunk_id"),
